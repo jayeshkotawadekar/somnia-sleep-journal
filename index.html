@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101827">
+<meta name="description" content="SOMNIA — Your Personal Sleep Journal">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<title>SOMNIA — Your Personal Sleep Journal</title>
+<style>
+:root{--bg:#0d1422;--panel:#151f30;--panel2:#1b2940;--text:#eef4ff;--muted:#98a8bf;--line:#2a3950;--accent:#a9c8eb;--accent2:#d2e3f7;--good:#9ed6bc;--bad:#f0b1a9;--shadow:0 12px 32px #0003}
+body.light{--bg:#f3f6fa;--panel:#fff;--panel2:#eaf0f7;--text:#1b2a40;--muted:#64758c;--line:#dce4ee;--accent:#477fb8;--accent2:#315f91;--good:#287a59;--bad:#b84b42;--shadow:0 10px 28px #20344a12}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;transition:.2s}
+button,input,select,textarea{font:inherit}button{cursor:pointer}.app{max-width:980px;margin:auto;padding:18px 16px 44px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:5px 0 18px}.brand{font-size:11px;letter-spacing:.2em;color:var(--muted);font-weight:800}.brandtitle{font-size:27px;letter-spacing:-.05em;margin:2px 0 0}.brandtitle span{color:var(--accent)}
+.actions-top{display:flex;gap:8px;align-items:center}.iconbtn,.btn{border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:12px;padding:9px 12px;font-weight:650}.iconbtn{width:42px;height:42px;font-size:17px}
+.status{display:flex;align-items:center;gap:7px;color:var(--muted);font-size:12px}.dot{width:8px;height:8px;border-radius:50%;background:var(--good);display:inline-block}.dot.pending{background:#e6b66d}
+nav{display:flex;gap:7px;overflow:auto;padding:3px 0 10px;margin-bottom:10px}nav button{white-space:nowrap;border:1px solid var(--line);background:var(--panel);color:var(--muted);padding:9px 13px;border-radius:999px;font-size:13px}nav button.active{background:var(--accent);color:#102039;border-color:var(--accent);font-weight:750}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.stat,.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow)}.stat{padding:13px}.num{font-size:clamp(18px,4vw,25px);font-weight:800;letter-spacing:-.04em}.lbl,.muted,.sub{color:var(--muted);font-size:12px}.panel{padding:16px;margin-top:13px}.panel h2{font-size:16px;margin:0 0 3px}.head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.monthnav{display:flex;align-items:center;gap:7px}.monthnav button{background:var(--panel2);border:0;color:var(--text);border-radius:9px;width:32px;height:32px;font-size:18px}.calendar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin-top:14px}.dow{text-align:center;color:var(--muted);font-size:11px;padding:4px}.day{min-height:62px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);color:var(--text);padding:5px 3px;display:flex;flex-direction:column;align-items:center;gap:4px}.day.selected{outline:2px solid var(--accent)}.day.today{border-color:var(--accent)}.day.good{background:color-mix(in srgb,var(--good) 16%,var(--panel2))}.day .date{font-weight:750}.day .hours{font-size:10px;color:var(--muted)}.day.empty{visibility:hidden}.legend{display:flex;gap:14px;margin-top:10px;color:var(--muted);font-size:11px}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}.field label{display:block;color:var(--muted);font-size:12px;margin-bottom:5px}.field input,.field select,.field textarea,input[type=file]{width:100%;background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:10px;padding:10px}.field textarea{min-height:92px;resize:vertical}.duration{display:flex;justify-content:space-between;align-items:center;background:var(--panel2);border-radius:12px;padding:12px;margin-top:12px}.duration strong{font-size:21px}.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.primary{background:var(--accent);color:#102039;border:0}.danger{color:var(--bad)}.small{font-size:12px;padding:7px 10px}.hidden{display:none!important}.chart{display:flex;align-items:end;gap:7px;height:135px;margin-top:15px}.barwrap{flex:1;height:100%;display:flex;flex-direction:column;justify-content:end;align-items:center;gap:5px;min-width:0}.bar{width:min(100%,35px);min-height:3px;background:var(--accent);border-radius:7px 7px 3px 3px}.barval,.barlabel{font-size:10px;color:var(--muted);white-space:nowrap}.list{display:flex;flex-direction:column;gap:8px;margin-top:12px}.listrow{display:flex;justify-content:space-between;gap:10px;align-items:center;background:var(--panel2);padding:10px 12px;border-radius:11px;font-size:13px}.pill{font-size:10px;border:1px solid var(--line);border-radius:999px;padding:2px 7px;color:var(--muted)}.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--text);color:var(--bg);padding:10px 15px;border-radius:20px;font-size:13px;opacity:0;pointer-events:none;transition:.2s;z-index:20}.toast.show{opacity:1}.notice{border:1px solid var(--line);background:var(--panel2);border-radius:12px;padding:11px 12px;font-size:12px;color:var(--muted);margin-top:12px}.foot{text-align:center;color:var(--muted);font-size:11px;margin-top:22px}
+@media(max-width:560px){.app{padding:14px 11px 35px}.grid{gap:6px}.stat{padding:10px 8px}.lbl{font-size:10px}.day{min-height:54px}.day .hours{font-size:9px}.panel{padding:13px}.brandtitle{font-size:24px}.fields{gap:8px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+ <div><div class="brand">YOUR PERSONAL SLEEP JOURNAL</div><h1 class="brandtitle">SOMNIA <span>☾</span></h1><div class="sub">A calmer way to understand your sleep.</div></div>
+ <div class="actions-top"><span class="status" id="syncStatus"><i class="dot"></i> Saved on device</span><button class="iconbtn" id="themeBtn" aria-label="Toggle theme">☼</button></div>
+</header>
+<nav id="tabs">
+ <button class="active" data-tab="journal">Journal</button><button data-tab="insights">Insights</button><button data-tab="diary">Diary</button><button data-tab="data">Data & backup</button><button data-tab="account">Account</button>
+</nav>
+<main>
+<section id="journal" class="tab">
+ <div class="grid">
+  <div class="stat"><div class="num" id="avg">—</div><div class="lbl">Average sleep / day</div></div>
+  <div class="stat"><div class="num" id="monthTotal">—</div><div class="lbl">Sleep this month</div></div>
+  <div class="stat"><div class="num" id="goalDays">0</div><div class="lbl">Nights at goal</div></div>
+ </div>
+ <section class="panel">
+  <div class="head"><div><h2>Sleep calendar</h2><div class="sub">Choose a date to add or edit a session.</div></div><div class="monthnav"><button id="prev">‹</button><b id="monthLabel"></b><button id="next">›</button></div></div>
+  <div class="calendar" id="calendar"></div><div class="legend">● Goal reached　○ Below goal　· No record</div>
+ </section>
+ <section class="panel">
+  <div class="head"><div><h2 id="editorTitle">Sleep session</h2><div class="sub" id="selectedLabel"></div></div><span class="pill" id="recordStatus">New entry</span></div>
+  <div class="fields">
+   <div class="field"><label for="kind">Session type</label><select id="kind"><option value="sleep">Main sleep</option><option value="nap">Nap</option></select></div>
+   <div class="field"><label for="quality">Sleep quality (optional)</label><select id="quality"><option value="">Not rated</option><option>Excellent</option><option>Good</option><option>Average</option><option>Poor</option></select></div>
+   <div class="field"><label for="startAt">Start date & time</label><input id="startAt" type="datetime-local"></div>
+   <div class="field"><label for="endAt">End date & time</label><input id="endAt" type="datetime-local"></div>
+  </div>
+  <div class="duration"><div><div class="sub">SESSION DURATION</div><strong id="duration">—</strong></div><div class="sub" id="durationNote">Calculated automatically</div></div>
+  <div class="field" style="margin-top:10px"><label for="sessionNote">Notes (optional)</label><textarea id="sessionNote" placeholder="Anything you want to remember about this session…"></textarea></div>
+  <div class="row"><button class="btn primary" id="saveSession">Save session</button><button class="btn danger" id="deleteSession">Delete</button><button class="btn" id="newSession">New entry</button></div>
+ </section>
+ <section class="panel"><div class="head"><div><h2>Sleep goal</h2><div class="sub">Your personal nightly target</div></div><div class="field" style="width:100px"><input id="goal" type="number" min="1" max="16" step=".5" aria-label="Sleep goal in hours"></div></div></section>
+</section>
+<section id="insights" class="tab hidden">
+ <div class="grid"><div class="stat"><div class="num" id="insAvg">—</div><div class="lbl">Average main sleep</div></div><div class="stat"><div class="num" id="napAvg">—</div><div class="lbl">Average nap / day</div></div><div class="stat"><div class="num" id="consistency">—</div><div class="lbl">Goal consistency</div></div></div>
+ <section class="panel"><h2>Last 7 days</h2><div class="sub">Main sleep duration</div><div class="chart" id="weeklyChart"></div></section>
+ <section class="panel"><h2>Monthly overview</h2><div class="sub">Recorded main-sleep sessions</div><div class="list" id="monthlyList"></div></section>
+ <div class="notice">SOMNIA provides personal tracking and reflection tools. Its metrics are not medical advice or a diagnosis.</div>
+</section>
+<section id="diary" class="tab hidden">
+ <section class="panel"><h2>Sleep diary</h2><div class="sub">Capture observations that may help you understand your routine.</div>
+  <div class="fields"><div class="field"><label for="diaryDate">Date</label><input type="date" id="diaryDate"></div><div class="field"><label for="mood">How did you feel?</label><select id="mood"><option value="">Choose (optional)</option><option>Rested</option><option>Okay</option><option>Tired</option><option>Low energy</option></select></div></div>
+  <div class="field" style="margin-top:10px"><label for="diaryText">Your notes</label><textarea id="diaryText" placeholder="Late work, exercise, caffeine, travel, disturbances…"></textarea></div>
+  <div class="row"><button class="btn primary" id="saveDiary">Save diary entry</button><button class="btn" id="clearDiary">Clear form</button></div>
+ </section>
+ <section class="panel"><h2>Previous notes</h2><div class="list" id="diaryList"></div></section>
+</section>
+<section id="data" class="tab hidden">
+ <section class="panel"><h2>Data import</h2><div class="sub">Import sleep records from a CSV file or a SOMNIA JSON backup.</div>
+  <div class="field" style="margin-top:12px"><label for="importFile">Choose CSV or JSON backup</label><input type="file" id="importFile" accept=".csv,.json,application/json,text/csv"></div>
+  <div class="row"><button class="btn primary" id="importBtn">Validate and import</button><button class="btn" id="downloadCsv">Export CSV</button><button class="btn" id="downloadBackup">Download backup</button></div>
+  <div id="importMessage" class="notice">Imports are previewed and merged by record ID. Existing entries are not silently replaced.</div>
+ </section>
+ <section class="panel"><h2>Local data</h2><div class="sub">This first build stores records on this device using IndexedDB. Cloud account sync is not connected yet.</div>
+  <div class="row"><button class="btn danger" id="clearLocal">Clear local data</button></div>
+  <div class="notice">Before clearing browser data or changing devices, download a backup. Unsynchronised records can be lost if browser storage is cleared or the device is lost.</div>
+ </section>
+</section>
+<section id="account" class="tab hidden">
+ <section class="panel"><h2>Account & plan</h2><div class="sub">Account registration, secure login and Gumroad entitlement activation will be connected in the cloud integration stage.</div>
+  <div class="notice">This delivered build is an offline-first local application. It does not yet create cloud accounts, verify Gumroad keys, process payments or provide multi-device cloud synchronisation.</div>
+  <div class="list"><div class="listrow"><span>Product</span><b>SOMNIA</b></div><div class="listrow"><span>Current mode</span><b>Offline local build</b></div><div class="listrow"><span>Device sync</span><b>Not connected</b></div><div class="listrow"><span>Plan</span><b>Development preview</b></div></div>
+ </section>
+</section>
+</main>
+<div class="foot">SOMNIA — Your Personal Sleep Journal · Your data, your rhythm.</div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id), DB='somnia-local-v1', STORE='records';
+let db, state={records:[],diary:[],goal:8,theme:'dark'}, view=new Date(new Date().getFullYear(),new Date().getMonth(),1), selected=new Date();selected.setHours(0,0,0,0);let editingId=null;
+const isoDate=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const localDT=d=>{const p=n=>String(n).padStart(2,'0');return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`};
+const parseLocal=s=>new Date(s);
+const fmt=m=>m==null||!Number.isFinite(m)?'—':`${Math.floor(m/60)}h ${String(Math.round(m%60)).padStart(2,'0')}m`;
+const dur=r=>{let a=Date.parse(r.startAt),b=Date.parse(r.endAt);return Number.isFinite(a)&&Number.isFinite(b)&&b>a?(b-a)/60000:null};
+const dateLabel=d=>d.toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+const id=()=>crypto.randomUUID?crypto.randomUUID():'somnia-'+Date.now()+'-'+Math.random().toString(16).slice(2);
+function toast(s){$('toast').textContent=s;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),2100)}
+function openDB(){return new Promise((resolve,reject)=>{let req=indexedDB.open(DB,1);req.onupgradeneeded=()=>{let d=req.result;if(!d.objectStoreNames.contains(STORE)){let st=d.createObjectStore(STORE,{keyPath:'id'});st.createIndex('startAt','startAt')}};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)})}
+function txDone(tx){return new Promise((res,rej)=>{tx.oncomplete=res;tx.onerror=()=>rej(tx.error);tx.onabort=()=>rej(tx.error)})}
+async function loadAll(){let tx=db.transaction(STORE,'readonly'),req=tx.objectStore(STORE).getAll();let records=await new Promise((res,rej)=>{req.onsuccess=()=>res(req.result||[]);req.onerror=()=>rej(req.error)});state.records=records;try{state.diary=JSON.parse(localStorage.getItem('somniaDiary')||'[]');state.goal=Number(localStorage.getItem('somniaGoal')||8);state.theme=localStorage.getItem('somniaTheme')||'dark'}catch{}}
+async function putRecord(r){let tx=db.transaction(STORE,'readwrite');tx.objectStore(STORE).put(r);await txDone(tx)}
+async function delRecord(key){let tx=db.transaction(STORE,'readwrite');tx.objectStore(STORE).delete(key);await txDone(tx)}
+function recordsForDay(day,kind){return state.records.filter(r=>r.kind===kind&&isoDate(new Date(r.startAt))===isoDate(day))}
+function mainForDay(day){return recordsForDay(day,'sleep').reduce((s,r)=>s+(dur(r)||0),0)}
+function renderCalendar(){let el=$('calendar');el.innerHTML='';['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].forEach(t=>{let x=document.createElement('div');x.className='dow';x.textContent=t;el.append(x)});let first=new Date(view.getFullYear(),view.getMonth(),1),off=(first.getDay()+6)%7,count=new Date(view.getFullYear(),view.getMonth()+1,0).getDate();for(let i=0;i<off;i++){let x=document.createElement('div');x.className='day empty';el.append(x)}for(let n=1;n<=count;n++){let d=new Date(view.getFullYear(),view.getMonth(),n),rs=recordsForDay(d,'sleep'),mins=rs.reduce((s,r)=>s+(dur(r)||0),0),b=document.createElement('button');b.className='day'+(isoDate(d)===isoDate(selected)?' selected':'')+(isoDate(d)===isoDate(new Date())?' today':'')+(mins>=state.goal*60?' good':'');let dt=document.createElement('span');dt.className='date';dt.textContent=n;let h=document.createElement('span');h.className='hours';h.textContent=mins?fmt(mins):'·';b.append(dt,h);b.onclick=()=>{selected=d;let existing=state.records.find(r=>isoDate(new Date(r.startAt))===isoDate(d)&&r.kind==='sleep')||state.records.find(r=>isoDate(new Date(r.startAt))===isoDate(d));editingId=existing?.id||null;render();};el.append(b)}$('monthLabel').textContent=view.toLocaleDateString(undefined,{month:'long',year:'numeric'})}
+function setEditor(r){editingId=r?.id||null;$('selectedLabel').textContent=dateLabel(selected);$('kind').value=r?.kind||'sleep';$('quality').value=r?.quality||'';$('startAt').value=r?.startAt||localDT(new Date(selected.getFullYear(),selected.getMonth(),selected.getDate(),23,0));$('endAt').value=r?.endAt||localDT(new Date(selected.getFullYear(),selected.getMonth(),selected.getDate()+1,7,0));$('sessionNote').value=r?.note||'';$('recordStatus').textContent=r?'Editing':'New entry';updateDuration()}
+function updateDuration(){let a=parseLocal($('startAt').value),b=parseLocal($('endAt').value),m=b>a?(b-a)/60000:null;$('duration').textContent=fmt(m);$('durationNote').textContent=m==null?'End must be after start':'Calculated automatically'}
+function renderStats(){let all=state.records.filter(r=>r.kind==='sleep'&&new Date(r.startAt).getMonth()===view.getMonth()&&new Date(r.startAt).getFullYear()===view.getFullYear()),vals=all.map(dur).filter(x=>x!=null),sum=vals.reduce((a,b)=>a+b,0);$('avg').textContent=vals.length?fmt(sum/vals.length):'—';$('monthTotal').textContent=vals.length?fmt(sum):'—';$('goalDays').textContent=vals.filter(x=>x>=state.goal*60).length;$('goal').value=state.goal}
+function drawBars(el,vals,labels){el.innerHTML='';vals.forEach((v,i)=>{let w=document.createElement('div');w.className='barwrap';let a=document.createElement('div');a.className='barval';a.textContent=v?fmt(v):'—';let b=document.createElement('div');b.className='bar';b.style.height=v?`${Math.max(4,Math.min(100,v/(state.goal*60*1.4)*100))}%`:'3px';let c=document.createElement('div');c.className='barlabel';c.textContent=labels[i];w.append(a,b,c);el.append(w)})}
+function renderInsights(){let now=new Date(),days=[],vals=[],nap=0,goalCount=0;for(let i=6;i>=0;i--){let d=new Date(now);d.setDate(now.getDate()-i);let m=mainForDay(d);days.push(d.toLocaleDateString(undefined,{weekday:'short'}));vals.push(m);if(m>=state.goal*60)goalCount++;nap+=recordsForDay(d,'nap').reduce((s,r)=>s+(dur(r)||0),0)}drawBars($('weeklyChart'),vals,days);let avg=vals.filter(Boolean);$('insAvg').textContent=avg.length?fmt(avg.reduce((a,b)=>a+b,0)/avg.length):'—';$('napAvg').textContent=fmt(nap/7);$('consistency').textContent=`${Math.round(goalCount/7*100)}%`;let list=$('monthlyList');list.innerHTML='';for(let i=0;i<6;i++){let d=new Date(now.getFullYear(),now.getMonth()-i,1),rs=state.records.filter(r=>r.kind==='sleep'&&new Date(r.startAt).getFullYear()===d.getFullYear()&&new Date(r.startAt).getMonth()===d.getMonth()),v=rs.map(dur).filter(x=>x!=null),row=document.createElement('div');row.className='listrow';let l=document.createElement('span');l.textContent=d.toLocaleDateString(undefined,{month:'long',year:'numeric'});let rr=document.createElement('b');rr.textContent=v.length?`${fmt(v.reduce((a,b)=>a+b,0)/v.length)} avg · ${v.length} sessions`:'No entries';row.append(l,rr);list.append(row)}}
+function renderDiary(){let list=$('diaryList');list.innerHTML='';state.diary.slice().sort((a,b)=>b.date.localeCompare(a.date)).forEach(d=>{let row=document.createElement('div');row.className='listrow';let l=document.createElement('span');l.textContent=`${d.date} · ${d.mood||'No mood'} — ${d.text}`;let b=document.createElement('button');b.className='btn small danger';b.textContent='Delete';b.onclick=()=>{state.diary=state.diary.filter(x=>x.id!==d.id);localStorage.setItem('somniaDiary',JSON.stringify(state.diary));renderDiary()};row.append(l,b);list.append(row)});if(!state.diary.length)list.textContent='No diary notes yet.'}
+function render(){renderCalendar();renderStats();renderInsights();renderDiary();let existing=editingId&&state.records.find(r=>r.id===editingId);setEditor(existing||null);document.body.classList.toggle('light',state.theme==='light');$('themeBtn').textContent=state.theme==='light'?'☾':'☼'}
+function tab(name){document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('hidden',x.id!==name));document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.tab===name))}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>tab(b.dataset.tab));
+$('prev').onclick=()=>{view=new Date(view.getFullYear(),view.getMonth()-1,1);render()};$('next').onclick=()=>{view=new Date(view.getFullYear(),view.getMonth()+1,1);render()};
+['startAt','endAt'].forEach(x=>$(x).addEventListener('input',updateDuration));
+$('saveSession').onclick=async()=>{let a=$('startAt').value,b=$('endAt').value;if(!a||!b||!(parseLocal(b)>parseLocal(a))){toast('Please enter a valid start and end time.');return}let r={id:editingId||id(),kind:$('kind').value,startAt:a,endAt:b,quality:$('quality').value,note:$('sessionNote').value.trim(),updatedAt:new Date().toISOString(),deleted:false};await putRecord(r);let i=state.records.findIndex(x=>x.id===r.id);if(i<0)state.records.push(r);else state.records[i]=r;render();toast('Session saved on this device')};
+$('deleteSession').onclick=async()=>{if(!editingId){toast('Select a saved entry first.');return}await delRecord(editingId);state.records=state.records.filter(x=>x.id!==editingId);editingId=null;render();toast('Session deleted')};
+$('newSession').onclick=()=>{editingId=null;setEditor(null)};
+$('goal').onchange=()=>{let n=Number($('goal').value);if(n<1||n>16||!Number.isFinite(n)){toast('Choose a goal between 1 and 16 hours.');$('goal').value=state.goal;return}state.goal=n;localStorage.setItem('somniaGoal',String(n));render()};
+$('themeBtn').onclick=()=>{state.theme=state.theme==='dark'?'light':'dark';localStorage.setItem('somniaTheme',state.theme);render()};
+$('diaryDate').value=isoDate(new Date());
+$('saveDiary').onclick=()=>{let text=$('diaryText').value.trim(),date=$('diaryDate').value;if(!date||!text){toast('Choose a date and enter a note.');return}state.diary.push({id:id(),date,mood:$('mood').value,text,createdAt:new Date().toISOString()});localStorage.setItem('somniaDiary',JSON.stringify(state.diary));$('diaryText').value='';renderDiary();toast('Diary note saved')};
+$('clearDiary').onclick=()=>{$('diaryText').value='';$('mood').value=''};
+function download(name,content,type){let blob=new Blob([content],{type}),u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
+$('downloadBackup').onclick=()=>download('somnia-backup.json',JSON.stringify({format:'somnia-backup',version:1,exportedAt:new Date().toISOString(),goal:state.goal,theme:state.theme,records:state.records,diary:state.diary},null,2),'application/json');
+$('downloadCsv').onclick=()=>{let rows=[['id','kind','startAt','endAt','quality','note','updatedAt'],...state.records.map(r=>[r.id,r.kind,r.startAt,r.endAt,r.quality||'',r.note||'',r.updatedAt||''])];let csv=rows.map(row=>row.map(v=>'"'+String(v??'').replaceAll('"','""')+'"').join(',')).join('\r\n');download('somnia-sleep-records.csv',csv,'text/csv')};
+function parseCSV(s){let lines=s.replace(/^\uFEFF/,'').split(/\r?\n/).filter(Boolean);if(lines.length<2)throw Error('CSV has no data rows.');let parse=line=>{let out=[],cur='',q=false;for(let i=0;i<line.length;i++){let c=line[i];if(c==='"'&&line[i+1]==='"'&&q){cur+='"';i++}else if(c==='"')q=!q;else if(c===','&&!q){out.push(cur);cur=''}else cur+=c}out.push(cur);return out};let h=parse(lines.shift()).map(x=>x.trim());return lines.map(line=>{let v=parse(line),o={};h.forEach((k,i)=>o[k]=v[i]??'');return o})}
+$('importBtn').onclick=async()=>{let f=$('importFile').files[0];if(!f){$('importMessage').textContent='Choose a CSV or JSON file first.';return}try{let raw=await f.text(),items;if(f.name.toLowerCase().endsWith('.csv'))items=parseCSV(raw);else{let j=JSON.parse(raw);items=j.records||[];if(j.diary)state.diary=[...state.diary,...j.diary.filter(x=>!state.diary.some(y=>y.id===x.id))];if(j.goal)state.goal=j.goal}let added=0,skipped=0;for(let x of items){let r={id:x.id||id(),kind:x.kind||'sleep',startAt:x.startAt,endAt:x.endAt,quality:x.quality||'',note:x.note||'',updatedAt:x.updatedAt||new Date().toISOString(),deleted:false};if(!r.startAt||!r.endAt||!(parseLocal(r.endAt)>parseLocal(r.startAt))){skipped++;continue}if(state.records.some(y=>y.id===r.id)){skipped++;continue}await putRecord(r);state.records.push(r);added++}localStorage.setItem('somniaDiary',JSON.stringify(state.diary));localStorage.setItem('somniaGoal',String(state.goal));$('importMessage').textContent=`Import complete: ${added} records added; ${skipped} invalid or duplicate rows skipped.`;render();}catch(e){$('importMessage').textContent='Import failed: '+e.message}};
+$('clearLocal').onclick=async()=>{if(!confirm('Delete all SOMNIA records and diary notes stored on this device? Download a backup first.'))return;let tx=db.transaction(STORE,'readwrite');tx.objectStore(STORE).clear();await txDone(tx);state.records=[];state.diary=[];localStorage.removeItem('somniaDiary');render();toast('Local data cleared')};
+window.addEventListener('online',()=>{$('syncStatus').innerHTML='<i class="dot"></i> Online · cloud sync not connected'});window.addEventListener('offline',()=>{$('syncStatus').innerHTML='<i class="dot pending"></i> Offline · saved on device'});
+(async()=>{try{if(!('indexedDB'in window))throw Error('IndexedDB unavailable');db=await openDB();await loadAll();render();if('serviceWorker'in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('./sw.js').catch(()=>{});$('syncStatus').innerHTML=navigator.onLine?'<i class="dot"></i> Saved on device · cloud not connected':'<i class="dot pending"></i> Offline · saved on device'}catch(e){toast('Could not open local database: '+e.message)}})();
+})();
+</script>
+</body></html>
