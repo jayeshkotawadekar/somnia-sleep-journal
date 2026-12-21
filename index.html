@@ -3,139 +3,363 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#101827">
+<meta name="theme-color" content="#080d1f">
+<meta name="color-scheme" content="dark light">
 <meta name="description" content="SOMNIA — Your Personal Sleep Journal">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
 <title>SOMNIA — Your Personal Sleep Journal</title>
 <style>
-:root{--bg:#0d1422;--panel:#151f30;--panel2:#1b2940;--text:#eef4ff;--muted:#98a8bf;--line:#2a3950;--accent:#a9c8eb;--accent2:#d2e3f7;--good:#9ed6bc;--bad:#f0b1a9;--shadow:0 12px 32px #0003}
-body.light{--bg:#f3f6fa;--panel:#fff;--panel2:#eaf0f7;--text:#1b2a40;--muted:#64758c;--line:#dce4ee;--accent:#477fb8;--accent2:#315f91;--good:#287a59;--bad:#b84b42;--shadow:0 10px 28px #20344a12}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;transition:.2s}
-button,input,select,textarea{font:inherit}button{cursor:pointer}.app{max-width:980px;margin:auto;padding:18px 16px 44px}
-header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:5px 0 18px}.brand{font-size:11px;letter-spacing:.2em;color:var(--muted);font-weight:800}.brandtitle{font-size:27px;letter-spacing:-.05em;margin:2px 0 0}.brandtitle span{color:var(--accent)}
-.actions-top{display:flex;gap:8px;align-items:center}.iconbtn,.btn{border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:12px;padding:9px 12px;font-weight:650}.iconbtn{width:42px;height:42px;font-size:17px}
-.status{display:flex;align-items:center;gap:7px;color:var(--muted);font-size:12px}.dot{width:8px;height:8px;border-radius:50%;background:var(--good);display:inline-block}.dot.pending{background:#e6b66d}
-nav{display:flex;gap:7px;overflow:auto;padding:3px 0 10px;margin-bottom:10px}nav button{white-space:nowrap;border:1px solid var(--line);background:var(--panel);color:var(--muted);padding:9px 13px;border-radius:999px;font-size:13px}nav button.active{background:var(--accent);color:#102039;border-color:var(--accent);font-weight:750}
-.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.stat,.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow)}.stat{padding:13px}.num{font-size:clamp(18px,4vw,25px);font-weight:800;letter-spacing:-.04em}.lbl,.muted,.sub{color:var(--muted);font-size:12px}.panel{padding:16px;margin-top:13px}.panel h2{font-size:16px;margin:0 0 3px}.head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.monthnav{display:flex;align-items:center;gap:7px}.monthnav button{background:var(--panel2);border:0;color:var(--text);border-radius:9px;width:32px;height:32px;font-size:18px}.calendar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin-top:14px}.dow{text-align:center;color:var(--muted);font-size:11px;padding:4px}.day{min-height:62px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);color:var(--text);padding:5px 3px;display:flex;flex-direction:column;align-items:center;gap:4px}.day.selected{outline:2px solid var(--accent)}.day.today{border-color:var(--accent)}.day.good{background:color-mix(in srgb,var(--good) 16%,var(--panel2))}.day .date{font-weight:750}.day .hours{font-size:10px;color:var(--muted)}.day.empty{visibility:hidden}.legend{display:flex;gap:14px;margin-top:10px;color:var(--muted);font-size:11px}
-.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}.field label{display:block;color:var(--muted);font-size:12px;margin-bottom:5px}.field input,.field select,.field textarea,input[type=file]{width:100%;background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:10px;padding:10px}.field textarea{min-height:92px;resize:vertical}.duration{display:flex;justify-content:space-between;align-items:center;background:var(--panel2);border-radius:12px;padding:12px;margin-top:12px}.duration strong{font-size:21px}.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.primary{background:var(--accent);color:#102039;border:0}.danger{color:var(--bad)}.small{font-size:12px;padding:7px 10px}.hidden{display:none!important}.chart{display:flex;align-items:end;gap:7px;height:135px;margin-top:15px}.barwrap{flex:1;height:100%;display:flex;flex-direction:column;justify-content:end;align-items:center;gap:5px;min-width:0}.bar{width:min(100%,35px);min-height:3px;background:var(--accent);border-radius:7px 7px 3px 3px}.barval,.barlabel{font-size:10px;color:var(--muted);white-space:nowrap}.list{display:flex;flex-direction:column;gap:8px;margin-top:12px}.listrow{display:flex;justify-content:space-between;gap:10px;align-items:center;background:var(--panel2);padding:10px 12px;border-radius:11px;font-size:13px}.pill{font-size:10px;border:1px solid var(--line);border-radius:999px;padding:2px 7px;color:var(--muted)}.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--text);color:var(--bg);padding:10px 15px;border-radius:20px;font-size:13px;opacity:0;pointer-events:none;transition:.2s;z-index:20}.toast.show{opacity:1}.notice{border:1px solid var(--line);background:var(--panel2);border-radius:12px;padding:11px 12px;font-size:12px;color:var(--muted);margin-top:12px}.foot{text-align:center;color:var(--muted);font-size:11px;margin-top:22px}
-@media(max-width:560px){.app{padding:14px 11px 35px}.grid{gap:6px}.stat{padding:10px 8px}.lbl{font-size:10px}.day{min-height:54px}.day .hours{font-size:9px}.panel{padding:13px}.brandtitle{font-size:24px}.fields{gap:8px}}
+:root{--bg:#080d1f;--panel:#101733;--panel2:#18214a;--text:#eceeff;--muted:#9aa3c7;--line:#27305e;--accent:#b9a8ff;--accent2:#8f7bf0;--on:#14102e;--good:#8fe0c0;--bad:#ff9b9b;--warn:#f0c57a;--glow:#b9a8ff22;--shadow:0 14px 34px #0005}
+body.light{--bg:#f4f2ff;--panel:#fff;--panel2:#efeaff;--text:#1d1b3a;--muted:#6a6894;--line:#ddd8f5;--accent:#6b55e0;--accent2:#5a43cf;--on:#fff;--good:#1d8a63;--bad:#c0392b;--warn:#a8741a;--glow:#6b55e015;--shadow:0 12px 30px #3a2f8a14}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{margin:0;min-height:100vh;color:var(--text);background:radial-gradient(900px 420px at 50% -120px,var(--glow),transparent),linear-gradient(180deg,var(--bg),var(--bg));font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer;touch-action:manipulation}
+.app{max-width:980px;margin:auto;padding:16px 14px calc(40px + env(safe-area-inset-bottom))}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:4px 0 12px}
+.brand{font-size:11px;letter-spacing:.22em;color:var(--muted);font-weight:800}.bt{font-size:28px;letter-spacing:-.04em;margin:2px 0 0}.bt span{color:var(--accent)}
+.top{display:flex;gap:8px;align-items:center}.status{display:flex;align-items:center;gap:7px;color:var(--muted);font-size:12px;max-width:210px;text-align:right}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--good);flex:none}.dot.pend{background:var(--warn)}.dot.err{background:var(--bad)}
+nav{position:sticky;top:0;z-index:10;display:flex;gap:7px;overflow-x:auto;padding:8px 2px;margin:0 -2px 8px;background:linear-gradient(var(--bg) 75%,transparent);scrollbar-width:none}nav::-webkit-scrollbar{display:none}
+nav button{white-space:nowrap;border:1px solid var(--line);background:var(--panel);color:var(--muted);padding:9px 14px;border-radius:999px;font-size:13px;transition:.2s}
+nav button.active{background:linear-gradient(135deg,var(--accent),var(--accent2));color:var(--on);border-color:transparent;font-weight:750}
+.btn,.ib{border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:10px 14px;font-weight:650;transition:.15s}.btn:active,.ib:active{transform:scale(.97)}.ib{width:42px;height:42px;padding:0;font-size:17px}
+.primary{background:linear-gradient(135deg,var(--accent),var(--accent2));color:var(--on);border:0}.danger{color:var(--bad)}.small{font-size:12px;padding:6px 10px;border-radius:9px}
+.view{animation:fade .3s ease}@keyframes fade{from{opacity:0;transform:translateY(6px)}}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.stat,.panel{background:var(--panel);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow)}.stat{padding:14px}.num{font-size:clamp(20px,5vw,26px);font-weight:800;letter-spacing:-.03em}
+.lbl,.muted,.sub{color:var(--muted);font-size:12px}.panel{padding:16px;margin-top:12px}h2{font-size:17px;margin:0 0 2px}h3{font-size:14px;margin:16px 0 4px}
+.head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}.field label{display:block;color:var(--muted);font-size:12px;margin-bottom:5px}.full{grid-column:1/-1}
+input,select,textarea{width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:11px;padding:10px;min-height:42px}textarea{min-height:84px;resize:vertical}input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.duration{display:flex;justify-content:space-between;align-items:center;background:var(--panel2);border-radius:13px;padding:12px;margin-top:12px}.duration strong{font-size:22px}
+.err{color:var(--bad);font-size:13px;margin-top:8px;min-height:4px}.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.hidden{display:none!important}
+.list{display:flex;flex-direction:column;gap:8px;margin-top:12px}.listrow{display:flex;justify-content:space-between;gap:10px;align-items:center;background:var(--panel2);padding:11px 12px;border-radius:13px;font-size:13px}.acts{display:flex;gap:6px;flex:none}
+.pill{font-size:10px;border:1px solid var(--line);border-radius:999px;padding:2px 8px;color:var(--muted);margin-left:6px}.notice{border:1px solid var(--line);background:var(--panel2);border-radius:13px;padding:11px 12px;font-size:13px;color:var(--muted);margin-top:12px}
+.notice.ok{color:var(--good)}.notice.bad{color:var(--bad)}.empty{text-align:center;padding:28px 14px;color:var(--muted)}.empty b{display:block;color:var(--text);font-size:16px;margin-bottom:4px}
+.chart{margin-top:14px}.plots{position:relative;height:130px;display:flex;gap:4px;align-items:flex-end;border-bottom:1px solid var(--line)}.col{flex:1;height:100%;display:flex;align-items:flex-end;justify-content:center;min-width:0}
+.bar{width:72%;max-width:36px;min-height:2px;border-radius:8px 8px 3px 3px;background:var(--accent2);opacity:.75;position:relative;transform-origin:bottom;animation:grow .6s ease both}.bar.ok{background:linear-gradient(var(--accent),var(--accent2));opacity:1}
+.bar i{position:absolute;top:-15px;left:50%;transform:translateX(-50%);font-style:normal;font-size:10px;color:var(--muted)}@keyframes grow{from{transform:scaleY(0)}}
+.goal{position:absolute;left:0;right:0;bottom:var(--g);border-top:1px dashed var(--accent);opacity:.7;pointer-events:none}.lbls{display:flex;gap:4px;margin-top:4px}.lbls span{flex:1;text-align:center;font-size:10px;color:var(--muted);min-width:0}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:11px;overflow:hidden}.seg button{border:0;background:transparent;padding:7px 14px;color:var(--muted)}.seg button.on{background:var(--accent);color:var(--on);font-weight:700}
+.monthnav{display:flex;align-items:center;gap:6px}.monthnav button{background:var(--panel2);border:0;border-radius:10px;width:36px;height:36px;font-size:18px}.monthnav b{min-width:130px;text-align:center}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin-top:14px}.dow{text-align:center;color:var(--muted);font-size:11px;padding:4px 0}
+.day{min-height:58px;border:1px solid var(--line);border-radius:12px;background:var(--panel2);padding:5px 2px;display:flex;flex-direction:column;align-items:center;gap:2px}.day.sel{outline:2px solid var(--accent)}.day.today .dn{color:var(--accent);text-decoration:underline}
+.day.good{background:color-mix(in srgb,var(--good) 18%,var(--panel2))}.day.low{background:color-mix(in srgb,var(--warn) 16%,var(--panel2))}.dn{font-weight:750}.hv{font-size:10px;color:var(--muted)}.mk{display:flex;gap:3px;height:6px}.mk i{width:6px;height:6px;border-radius:50%;background:var(--accent)}.mk i.d{background:var(--warn)}
+.legend{display:flex;gap:12px;flex-wrap:wrap;margin-top:10px;color:var(--muted);font-size:11px}.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+.toast{position:fixed;bottom:calc(20px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:var(--text);color:var(--bg);padding:10px 16px;border-radius:20px;font-size:13px;opacity:0;pointer-events:none;transition:.2s;z-index:50;max-width:90vw}.toast.show{opacity:1}
+dialog{border:1px solid var(--line);border-radius:20px;background:var(--panel);color:var(--text);padding:20px;max-width:380px;width:calc(100% - 32px)}dialog::backdrop{background:#000a}
+.foot{text-align:center;color:var(--muted);font-size:11px;margin-top:22px}
+@media(max-width:560px){.fields{grid-template-columns:1fr}.day{min-height:52px}.status{max-width:140px;font-size:11px}.bt{font-size:24px}.listrow{flex-direction:column;align-items:stretch}.acts{justify-content:flex-end}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <div class="app">
 <header>
- <div><div class="brand">YOUR PERSONAL SLEEP JOURNAL</div><h1 class="brandtitle">SOMNIA <span>☾</span></h1><div class="sub">A calmer way to understand your sleep.</div></div>
- <div class="actions-top"><span class="status" id="syncStatus"><i class="dot"></i> Saved on device</span><button class="iconbtn" id="themeBtn" aria-label="Toggle theme">☼</button></div>
+ <div><div class="brand">YOUR PERSONAL SLEEP JOURNAL</div><h1 class="bt">SOMNIA <span>☾</span></h1></div>
+ <div class="top"><div class="status" id="sync"><i class="dot pend"></i><span>Starting…</span></div><button type="button" class="ib" data-act="theme" aria-label="Toggle light or dark theme">☼</button></div>
 </header>
-<nav id="tabs">
- <button class="active" data-tab="journal">Journal</button><button data-tab="insights">Insights</button><button data-tab="diary">Diary</button><button data-tab="data">Data & backup</button><button data-tab="account">Account</button>
+<div class="notice bad hidden" id="banner"></div>
+<nav id="nav" aria-label="Main navigation">
+ <button type="button" data-view="dashboard">Dashboard</button><button type="button" data-view="sleep">Sleep</button><button type="button" data-view="calendar">Calendar</button><button type="button" data-view="insights">Insights</button><button type="button" data-view="diary">Diary</button><button type="button" data-view="nap">Naps</button><button type="button" data-view="account">Account</button><button type="button" data-view="settings">Settings</button>
 </nav>
+<noscript><div class="notice bad">SOMNIA needs JavaScript to run.</div></noscript>
 <main>
-<section id="journal" class="tab">
- <div class="grid">
-  <div class="stat"><div class="num" id="avg">—</div><div class="lbl">Average sleep / day</div></div>
-  <div class="stat"><div class="num" id="monthTotal">—</div><div class="lbl">Sleep this month</div></div>
-  <div class="stat"><div class="num" id="goalDays">0</div><div class="lbl">Nights at goal</div></div>
+<section id="v-dashboard" class="view hidden">
+ <div class="grid" id="dash-stats"></div>
+ <section class="panel"><h2>Last 7 nights</h2><div class="sub">Main sleep per day · dashed line is your goal</div><div id="dash-chart"></div>
+  <div class="empty hidden" id="dash-empty"><b>No sleep recorded yet</b>Log your first night to see trends here.</div></section>
+ <div class="row"><button type="button" class="btn primary" data-view="sleep">Log sleep</button><button type="button" class="btn" data-view="nap">Log a nap</button><button type="button" class="btn" data-view="diary">Write in diary</button></div>
+</section>
+<section id="v-sleep" class="view hidden"></section>
+<section id="v-nap" class="view hidden"></section>
+<section id="v-calendar" class="view hidden">
+ <section class="panel"><div class="head"><div><h2>Calendar</h2><div class="sub">Tap a day to see or edit its records.</div></div>
+  <div class="monthnav"><button type="button" data-act="mprev" aria-label="Previous month">‹</button><b id="cal-label"></b><button type="button" data-act="mnext" aria-label="Next month">›</button></div></div>
+  <div class="cal" id="cal"></div>
+  <div class="legend"><span><i style="background:var(--good)"></i>Goal reached</span><span><i style="background:var(--warn)"></i>Below goal</span><span><i style="background:var(--panel2);border:1px solid var(--line)"></i>No record</span><span>● nap</span><span style="color:var(--warn)">● diary</span></div>
+  <div class="row"><button type="button" class="btn small" data-act="mtoday">Today</button></div></section>
+ <section class="panel"><h2 id="day-title"></h2><div class="list" id="day-list"></div>
+  <div class="row"><button type="button" class="btn small primary" data-act="addfor" data-k="sleep">Add sleep</button><button type="button" class="btn small" data-act="addfor" data-k="nap">Add nap</button><button type="button" class="btn small" data-act="addfor" data-k="diary">Add diary note</button></div></section>
+</section>
+<section id="v-insights" class="view hidden">
+ <div class="head"><div><h2>Insights</h2><div class="sub">Calculated from your saved records only.</div></div><div class="seg" id="seg"><button type="button" data-act="range" data-n="7">Week</button><button type="button" data-act="range" data-n="30">Month</button></div></div>
+ <div class="panel empty hidden" id="ins-empty"><b>Not enough data yet</b>Record a few nights in the Sleep tab and your insights will appear here.<div class="row" style="justify-content:center"><button type="button" class="btn primary" data-view="sleep">Log sleep</button></div></div>
+ <div id="ins-body">
+  <div class="grid" id="ins-stats" style="margin-top:12px"></div>
+  <section class="panel"><h2 id="ins-ct"></h2><div id="ins-chart"></div></section>
+  <section class="panel"><h2>Week by week</h2><div class="list" id="ins-weeks"></div></section>
+  <section class="panel"><h2>Month by month</h2><div class="list" id="ins-months"></div></section>
  </div>
- <section class="panel">
-  <div class="head"><div><h2>Sleep calendar</h2><div class="sub">Choose a date to add or edit a session.</div></div><div class="monthnav"><button id="prev">‹</button><b id="monthLabel"></b><button id="next">›</button></div></div>
-  <div class="calendar" id="calendar"></div><div class="legend">● Goal reached　○ Below goal　· No record</div>
- </section>
- <section class="panel">
-  <div class="head"><div><h2 id="editorTitle">Sleep session</h2><div class="sub" id="selectedLabel"></div></div><span class="pill" id="recordStatus">New entry</span></div>
-  <div class="fields">
-   <div class="field"><label for="kind">Session type</label><select id="kind"><option value="sleep">Main sleep</option><option value="nap">Nap</option></select></div>
-   <div class="field"><label for="quality">Sleep quality (optional)</label><select id="quality"><option value="">Not rated</option><option>Excellent</option><option>Good</option><option>Average</option><option>Poor</option></select></div>
-   <div class="field"><label for="startAt">Start date & time</label><input id="startAt" type="datetime-local"></div>
-   <div class="field"><label for="endAt">End date & time</label><input id="endAt" type="datetime-local"></div>
-  </div>
-  <div class="duration"><div><div class="sub">SESSION DURATION</div><strong id="duration">—</strong></div><div class="sub" id="durationNote">Calculated automatically</div></div>
-  <div class="field" style="margin-top:10px"><label for="sessionNote">Notes (optional)</label><textarea id="sessionNote" placeholder="Anything you want to remember about this session…"></textarea></div>
-  <div class="row"><button class="btn primary" id="saveSession">Save session</button><button class="btn danger" id="deleteSession">Delete</button><button class="btn" id="newSession">New entry</button></div>
- </section>
- <section class="panel"><div class="head"><div><h2>Sleep goal</h2><div class="sub">Your personal nightly target</div></div><div class="field" style="width:100px"><input id="goal" type="number" min="1" max="16" step=".5" aria-label="Sleep goal in hours"></div></div></section>
+ <div class="notice">SOMNIA offers personal tracking, not medical advice or diagnosis.</div>
 </section>
-<section id="insights" class="tab hidden">
- <div class="grid"><div class="stat"><div class="num" id="insAvg">—</div><div class="lbl">Average main sleep</div></div><div class="stat"><div class="num" id="napAvg">—</div><div class="lbl">Average nap / day</div></div><div class="stat"><div class="num" id="consistency">—</div><div class="lbl">Goal consistency</div></div></div>
- <section class="panel"><h2>Last 7 days</h2><div class="sub">Main sleep duration</div><div class="chart" id="weeklyChart"></div></section>
- <section class="panel"><h2>Monthly overview</h2><div class="sub">Recorded main-sleep sessions</div><div class="list" id="monthlyList"></div></section>
- <div class="notice">SOMNIA provides personal tracking and reflection tools. Its metrics are not medical advice or a diagnosis.</div>
+<section id="v-diary" class="view hidden">
+ <section class="panel"><div class="head"><div><h2>Sleep diary</h2><div class="sub">Note what may affect your sleep.</div></div><span class="pill" id="d-mode">New entry</span></div>
+  <div class="fields"><div class="field"><label for="d-date">Date</label><input type="date" id="d-date"></div>
+   <div class="field"><label for="d-mood">How did you feel?</label><select id="d-mood"><option value="">Choose (optional)</option><option>Rested</option><option>Okay</option><option>Tired</option><option>Low energy</option></select></div>
+   <div class="field full"><label for="d-text">Notes</label><textarea id="d-text" maxlength="4000" placeholder="Caffeine, exercise, stress, travel, disturbances…"></textarea></div></div>
+  <div class="err" id="d-err" role="alert"></div>
+  <div class="row"><button type="button" class="btn primary" data-act="dsave">Save entry</button><button type="button" class="btn" data-act="dclear">Cancel / new</button></div></section>
+ <section class="panel"><h2>History</h2><div class="list" id="d-list"></div></section>
 </section>
-<section id="diary" class="tab hidden">
- <section class="panel"><h2>Sleep diary</h2><div class="sub">Capture observations that may help you understand your routine.</div>
-  <div class="fields"><div class="field"><label for="diaryDate">Date</label><input type="date" id="diaryDate"></div><div class="field"><label for="mood">How did you feel?</label><select id="mood"><option value="">Choose (optional)</option><option>Rested</option><option>Okay</option><option>Tired</option><option>Low energy</option></select></div></div>
-  <div class="field" style="margin-top:10px"><label for="diaryText">Your notes</label><textarea id="diaryText" placeholder="Late work, exercise, caffeine, travel, disturbances…"></textarea></div>
-  <div class="row"><button class="btn primary" id="saveDiary">Save diary entry</button><button class="btn" id="clearDiary">Clear form</button></div>
- </section>
- <section class="panel"><h2>Previous notes</h2><div class="list" id="diaryList"></div></section>
-</section>
-<section id="data" class="tab hidden">
- <section class="panel"><h2>Data import</h2><div class="sub">Import sleep records from a CSV file or a SOMNIA JSON backup.</div>
-  <div class="field" style="margin-top:12px"><label for="importFile">Choose CSV or JSON backup</label><input type="file" id="importFile" accept=".csv,.json,application/json,text/csv"></div>
-  <div class="row"><button class="btn primary" id="importBtn">Validate and import</button><button class="btn" id="downloadCsv">Export CSV</button><button class="btn" id="downloadBackup">Download backup</button></div>
-  <div id="importMessage" class="notice">Imports are previewed and merged by record ID. Existing entries are not silently replaced.</div>
- </section>
- <section class="panel"><h2>Local data</h2><div class="sub">This first build stores records on this device using IndexedDB. Cloud account sync is not connected yet.</div>
-  <div class="row"><button class="btn danger" id="clearLocal">Clear local data</button></div>
-  <div class="notice">Before clearing browser data or changing devices, download a backup. Unsynchronised records can be lost if browser storage is cleared or the device is lost.</div>
+<section id="v-account" class="view hidden">
+ <section class="panel"><h2>Account &amp; cloud sync</h2><div class="sub">Sign in to sync with your Supabase project. Local tracking always works without an account.</div>
+  <div class="notice" id="acct-msg">Checking…</div>
+  <div id="acct-out"><form id="a-form" novalidate><div class="fields"><div class="field full"><label for="a-email">Email</label><input id="a-email" type="email" autocomplete="email" inputmode="email" placeholder="you@example.com"></div>
+   <div class="field full"><label for="a-pw">Password</label><input id="a-pw" type="password" autocomplete="current-password" placeholder="At least 6 characters"></div></div>
+   <div class="row"><button type="submit" class="btn primary">Sign in</button><button type="button" class="btn" data-act="signup">Create account</button><button type="button" class="btn" data-act="otp">Email me a magic link</button></div></form></div>
+  <div id="acct-in" class="hidden"><div class="list"><div class="listrow"><span>Signed in as</span><b id="a-user"></b></div><div class="listrow"><span>Plan</span><b id="a-plan">—</b></div></div>
+   <div class="row"><button type="button" class="btn primary" data-act="sync">Sync now</button><button type="button" class="btn danger" data-act="signout">Sign out</button></div></div>
  </section>
 </section>
-<section id="account" class="tab hidden">
- <section class="panel"><h2>Account & cloud sync</h2><div class="sub">Create an account or sign in to connect your SOMNIA records to your Supabase project.</div>
-  <div class="notice" id="cloudNotice">Add your Supabase project URL and publishable key in public/config.js before using cloud login. Your local sleep records remain on this device.</div>
-  <div class="field" style="margin-top:12px"><label for="authEmail">Email address</label><input id="authEmail" type="email" autocomplete="email" placeholder="you@example.com"></div>
-  <div class="field" style="margin-top:10px"><label for="authPassword">Password (for password login)</label><input id="authPassword" type="password" autocomplete="current-password" placeholder="At least 6 characters"></div>
-  <div class="row"><button class="btn primary" id="signUpBtn">Create account</button><button class="btn" id="signInBtn">Sign in</button><button class="btn" id="otpBtn">Email magic link</button></div>
-  <div class="row"><button class="btn" id="syncBtn">Sync my records</button><button class="btn danger" id="signOutBtn">Sign out</button></div>
-  <div class="notice" id="authStatus">Not signed in. Local tracking works without an account.</div>
-  <div class="list"><div class="listrow"><span>Product</span><b>SOMNIA</b></div><div class="listrow"><span>Local storage</span><b>Enabled</b></div><div class="listrow"><span>Cloud sync</span><b>Requires account + configuration</b></div><div class="listrow"><span>Payments / plan activation</span><b>Not connected yet</b></div></div>
- </section>
+<section id="v-settings" class="view hidden">
+ <section class="panel"><h2>Preferences</h2>
+  <div class="fields"><div class="field"><label for="set-goal">Nightly sleep goal (hours)</label><input id="set-goal" type="number" min="1" max="16" step="0.5" inputmode="decimal"></div>
+   <div class="field"><label for="set-theme">Theme</label><select id="set-theme"><option value="dark">Dark</option><option value="light">Light</option><option value="system">System</option></select></div>
+   <div class="field"><label for="set-tf">Time format</label><select id="set-tf"><option value="24h">24-hour</option><option value="12h">12-hour</option></select></div>
+   <div class="field"><label for="set-ws">Week starts on</label><select id="set-ws"><option value="1">Monday</option><option value="0">Sunday</option></select></div></div></section>
+ <section class="panel"><h2>Data &amp; backup</h2><div class="sub" id="data-info"></div>
+  <div class="row"><button type="button" class="btn" data-act="csv">Export CSV</button><button type="button" class="btn" data-act="backup">Download JSON backup</button></div>
+  <div class="field" style="margin-top:14px"><label for="imp">Import CSV or JSON backup</label><input type="file" id="imp" accept=".csv,.json,text/csv,application/json"></div>
+  <div class="row"><button type="button" class="btn primary" data-act="import">Validate &amp; import</button></div>
+  <div class="notice">Imports are validated and previewed before anything changes. Records sync only when you sign in and tap Sync now.</div></section>
+ <section class="panel"><h2>Danger zone</h2><div class="sub">Removes all records and diary notes from this device. A backup downloads first.</div><div class="row"><button type="button" class="btn danger" data-act="clear">Clear local data</button></div></section>
 </section>
 </main>
 <div class="foot">SOMNIA — Your Personal Sleep Journal · Your data, your rhythm.</div>
 </div>
+<dialog id="dlg"><h2 id="dlg-t"></h2><p id="dlg-m" class="sub" style="font-size:14px;white-space:pre-line"></p><div class="row" style="justify-content:flex-end"><button type="button" class="btn" id="dlg-no">Cancel</button><button type="button" class="btn" id="dlg-ok">OK</button></div></dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="./config.js"></script>
 <script>
 (()=>{'use strict';
-const $=id=>document.getElementById(id), DB='somnia-local-v1', STORE='records';
-let db, state={records:[],diary:[],goal:8,theme:'dark'}, view=new Date(new Date().getFullYear(),new Date().getMonth(),1), selected=new Date();selected.setHours(0,0,0,0);let editingId=null;
-const isoDate=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
-const localDT=d=>{const p=n=>String(n).padStart(2,'0');return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`};
-const parseLocal=s=>new Date(s);
-const fmt=m=>m==null||!Number.isFinite(m)?'—':`${Math.floor(m/60)}h ${String(Math.round(m%60)).padStart(2,'0')}m`;
-const dur=r=>{let a=Date.parse(r.startAt),b=Date.parse(r.endAt);return Number.isFinite(a)&&Number.isFinite(b)&&b>a?(b-a)/60000:null};
-const dateLabel=d=>d.toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long',year:'numeric'});
-const id=()=>crypto.randomUUID?crypto.randomUUID():'somnia-'+Date.now()+'-'+Math.random().toString(16).slice(2);
-let supabaseClient=null, currentUser=null;
-function cloudReady(){return !!(window.supabase&&window.SOMNIA_CONFIG&&window.SOMNIA_CONFIG.url&&window.SOMNIA_CONFIG.anonKey&&!window.SOMNIA_CONFIG.url.includes('YOUR_')&&!window.SOMNIA_CONFIG.anonKey.includes('YOUR_'))}
-function authMessage(msg){$('authStatus').textContent=msg}
-function toCloudRecord(r,userId){return {id:r.id,user_id:userId,start_at:new Date(r.startAt).toISOString(),end_at:new Date(r.endAt).toISOString(),timezone:Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC',quality:r.quality||null,note:r.note||null,version:1,updated_at:r.updatedAt||new Date().toISOString(),deleted_at:null}}
-function fromCloudRecord(r){return {id:r.id,kind:r.kind||'sleep',startAt:localDT(new Date(r.start_at)),endAt:localDT(new Date(r.end_at)),quality:r.quality||'',note:r.note||'',updatedAt:r.updated_at||new Date().toISOString(),deleted:false}}
-async function refreshAuth(){if(!supabaseClient)return;const {data}=await supabaseClient.auth.getSession();currentUser=data.session?.user||null;authMessage(currentUser?`Signed in as ${currentUser.email}. Your local records are preserved.`:'Not signed in. Local tracking works without an account.');$('syncStatus').innerHTML=currentUser?'<i class="dot"></i> Signed in · sync available':'<i class="dot pending"></i> Local mode · not signed in'}
-async function syncCloud(){if(!supabaseClient){authMessage('Supabase is not configured. Add the URL and publishable key to public/config.js.');return}if(!currentUser){authMessage('Please sign in before syncing.');return}authMessage('Syncing records…');try{
- const sleepPayload=state.records.filter(r=>r.kind!=='nap').map(r=>toCloudRecord(r,currentUser.id));
- const napPayload=state.records.filter(r=>r.kind==='nap').map(r=>toCloudRecord(r,currentUser.id));
- if(sleepPayload.length){const {error}=await supabaseClient.from('sleep_entries').upsert(sleepPayload,{onConflict:'id'});if(error)throw error}
- if(napPayload.length){const {error}=await supabaseClient.from('nap_entries').upsert(napPayload,{onConflict:'id'});if(error)throw error}
- const [sleepResult,napResult]=await Promise.all([supabaseClient.from('sleep_entries').select('*').eq('user_id',currentUser.id),supabaseClient.from('nap_entries').select('*').eq('user_id',currentUser.id)]);
- if(sleepResult.error)throw sleepResult.error;if(napResult.error)throw napResult.error;
- let added=0;for(const [rows,kind] of [[sleepResult.data||[],'sleep'],[napResult.data||[],'nap']]){for(const row of rows){const local=state.records.find(x=>x.id===row.id);if(!local){const r=fromCloudRecord(row);r.kind=kind;await putRecord(r);state.records.push(r);added++}else if(new Date(row.updated_at)>new Date(local.updatedAt||0)){const r=fromCloudRecord(row);r.kind=kind;await putRecord(r);state.records[state.records.findIndex(x=>x.id===r.id)]=r}}}
- const diaryPayload=state.diary.map(d=>({id:d.id,user_id:currentUser.id,entry_date:d.date,mood:d.mood||null,note:d.text||'',updated_at:d.updatedAt||d.createdAt||new Date().toISOString(),deleted_at:null}));
- if(diaryPayload.length){const {error:e}=await supabaseClient.from('diary_entries').upsert(diaryPayload,{onConflict:'id'});if(e)throw e}
- const {data:cloudDiary,error:de}=await supabaseClient.from('diary_entries').select('*').eq('user_id',currentUser.id);if(de)throw de;
- for(const d of (cloudDiary||[])){if(!state.diary.some(x=>x.id===d.id)){state.diary.push({id:d.id,date:d.entry_date,mood:d.mood||'',text:d.note,updatedAt:d.updated_at});added++}}
- localStorage.setItem('somniaDiary',JSON.stringify(state.diary));render();authMessage(`Sync complete. ${state.records.length} sleep/nap records and ${state.diary.length} diary notes are available. ${added} cloud records added locally.`);$('syncStatus').innerHTML='<i class="dot"></i> Last sync complete';
- }catch(e){authMessage('Sync error: '+(e.message||'Please check Supabase tables and RLS policies.'));}}
-$('signUpBtn').onclick=async()=>{if(!supabaseClient){authMessage('Supabase is not configured yet. Add the project URL and publishable key to public/config.js.');return}const email=$('authEmail').value.trim(),password=$('authPassword').value;if(!email||password.length<6){authMessage('Enter a valid email and a password of at least 6 characters.');return}const {data,error}=await supabaseClient.auth.signUp({email,password});authMessage(error?error.message:(data.session?'Account created and signed in.':'Account created. Check your email to confirm, then sign in.'))};
-$('signInBtn').onclick=async()=>{if(!supabaseClient){authMessage('Supabase is not configured yet.');return}const email=$('authEmail').value.trim(),password=$('authPassword').value;if(!email||!password){authMessage('Enter your email and password.');return}const {data,error}=await supabaseClient.auth.signInWithPassword({email,password});if(error)authMessage(error.message);else{currentUser=data.user;await refreshAuth();authMessage(`Signed in as ${currentUser.email}. Tap Sync my records to merge cloud and local records.`)}};
-$('otpBtn').onclick=async()=>{if(!supabaseClient){authMessage('Supabase is not configured yet.');return}const email=$('authEmail').value.trim();if(!email){authMessage('Enter your email address first.');return}const {error}=await supabaseClient.auth.signInWithOtp({email,options:{emailRedirectTo:location.origin+location.pathname}});authMessage(error?error.message:'Magic link sent. Check your email on this device.')};
-$('syncBtn').onclick=syncCloud;
-$('signOutBtn').onclick=async()=>{if(!supabaseClient)return;const {error}=await supabaseClient.auth.signOut();if(error)authMessage(error.message);else{currentUser=null;await refreshAuth();authMessage('Signed out. Local records remain on this device.')}};
-window.addEventListener('online',()=>{$('syncStatus').innerHTML='<i class="dot"></i> Online · cloud sync not connected'});window.addEventListener('offline',()=>{$('syncStatus').innerHTML='<i class="dot pending"></i> Offline · saved on device'});
-(async()=>{try{if(!('indexedDB'in window))throw Error('IndexedDB unavailable');db=await openDB();await loadAll();render();if(cloudReady()){supabaseClient=window.supabase.createClient(window.SOMNIA_CONFIG.url,window.SOMNIA_CONFIG.anonKey);await refreshAuth();supabaseClient.auth.onAuthStateChange((_event,session)=>{currentUser=session?.user||null;authMessage(currentUser?`Signed in as ${currentUser.email}. Tap Sync my records to sync.`:'Not signed in. Local tracking works without an account.')})}else{authMessage('Setup required: add Supabase URL and publishable key to public/config.js.')}if('serviceWorker'in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('./sw.js').catch(()=>{});$('syncStatus').innerHTML=navigator.onLine?'<i class="dot"></i> Saved on device · cloud not connected':'<i class="dot pending"></i> Offline · saved on device'}catch(e){toast('Could not open local database: '+e.message)}})();
+/* ---------- helpers ---------- */
+const $=i=>document.getElementById(i),DBN='somnia-local-v1',ST='records';
+const K={sleep:{max:1440,tbl:'sleep_entries'},nap:{max:360,tbl:'nap_entries'}};
+const V=['dashboard','sleep','calendar','insights','diary','nap','account','settings'];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const p2=n=>String(n).padStart(2,'0'),ts=x=>Date.parse(x)||0;
+const iso=d=>`${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}`;
+const ldt=d=>`${iso(d)}T${p2(d.getHours())}:${p2(d.getMinutes())}`;
+const UU=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const uuid=()=>{if(crypto.randomUUID)return crypto.randomUUID();const b=crypto.getRandomValues(new Uint8Array(16));b[6]=b[6]&15|64;b[8]=b[8]&63|128;const h=[...b].map(x=>p2(x.toString(16)));return h.slice(0,4).join('')+'-'+h.slice(4,6).join('')+'-'+h.slice(6,8).join('')+'-'+h.slice(8,10).join('')+'-'+h.slice(10).join('')};
+const today=()=>{const d=new Date();d.setHours(0,0,0,0);return d};
+const addD=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
+const lastN=(n,off=0)=>Array.from({length:n},(_,i)=>iso(addD(today(),-off-(n-1-i))));
+const mins=r=>{const d=(Date.parse(r.endAt)-Date.parse(r.startAt))/6e4;return d>0?d:0};
+const fd=m=>{if(!(m>0))return '—';const t=Math.round(m);return `${Math.floor(t/60)}h ${p2(t%60)}m`};
+const ft=s=>new Date(s).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit',hour12:S.tf==='12h'});
+const fdt=s=>new Date(s).toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'});
+const avgOf=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0;
+const stat=(n,l)=>`<div class="stat"><div class="num">${n}</div><div class="lbl">${l}</div></div>`;
+let toastT;const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),3200)};
+const ask=(title,msg,ok='Delete',danger=true)=>new Promise(res=>{const d=$('dlg');if(!d.showModal)return res(confirm(title+'\n\n'+msg));let r=false;$('dlg-t').textContent=title;$('dlg-m').textContent=msg;const b=$('dlg-ok');b.textContent=ok;b.className='btn '+(danger?'danger':'primary');b.onclick=()=>{r=true;d.close()};$('dlg-no').onclick=()=>d.close();d.onclose=()=>res(r);d.showModal()});
+/* ---------- state ---------- */
+let db=null,recs=[],diary=[],S={goal:480,theme:'dark',tf:'24h',ws:1,upd:null},sb=null,user=null,busy=false,cloudMsg='',
+ view='dashboard',cur=new Date(),sel=iso(today()),edit={sleep:null,nap:null},dEdit=null,insN=7;cur.setDate(1);
+/* ---------- settings & diary (localStorage) ---------- */
+function loadS(){try{const s=JSON.parse(localStorage.getItem('somniaSettings')||'null');if(s)S={...S,...s}}catch(e){}}
+function saveS(touch=true){if(touch)S.upd=new Date().toISOString();try{localStorage.setItem('somniaSettings',JSON.stringify(S))}catch(e){toast('Could not save settings on this device')}theme();render()}
+function theme(){const l=S.theme==='light'||(S.theme==='system'&&matchMedia('(prefers-color-scheme: light)').matches);document.body.classList.toggle('light',l);const m=document.querySelector('meta[name=theme-color]');if(m)m.content=l?'#f4f2ff':'#080d1f'}
+function loadDiary(){try{diary=(JSON.parse(localStorage.getItem('somniaDiary')||'[]')||[]).map(d=>({...d,id:UU.test(d.id)?d.id:uuid(),deleted:!!d.deleted,updatedAt:d.updatedAt||d.createdAt||new Date(0).toISOString()}));saveDiary()}catch(e){diary=[]}}
+function saveDiary(){try{localStorage.setItem('somniaDiary',JSON.stringify(diary));return true}catch(e){toast('Could not save diary on this device');return false}}
+/* ---------- IndexedDB ---------- */
+const openDB=()=>new Promise((ok,no)=>{const q=indexedDB.open(DBN,1);q.onupgradeneeded=()=>{if(!q.result.objectStoreNames.contains(ST))q.result.createObjectStore(ST,{keyPath:'id'})};q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)});
+const tx=(m,f)=>new Promise((ok,no)=>{const t=db.transaction(ST,m),r=f(t.objectStore(ST));t.oncomplete=()=>ok(r&&r.result);t.onerror=t.onabort=()=>no(t.error||new Error('Storage failed'))});
+const putR=r=>db?tx('readwrite',s=>s.put(r)):Promise.resolve();
+const allR=()=>db?tx('readonly',s=>s.getAll()):Promise.resolve([]);
+const clrR=()=>db?tx('readwrite',s=>s.clear()):Promise.resolve();
+const norm=r=>({...r,kind:r.kind==='nap'?'nap':'sleep',deleted:!!r.deleted,quality:r.quality||'',note:r.note||'',updatedAt:r.updatedAt||new Date(0).toISOString()});
+const setRec=r=>{const i=recs.findIndex(x=>x.id===r.id);i<0?recs.push(r):recs[i]=r};
+const live=k=>recs.filter(r=>!r.deleted&&r.kind===k&&mins(r)>0);
+const dayOf=r=>(r.kind==='nap'?r.startAt:r.endAt).slice(0,10);
+const dmap=k=>{const m={};live(k).forEach(r=>{const d=dayOf(r);m[d]=(m[d]||0)+mins(r)});return m};
+/* ---------- sync pill ---------- */
+function setSync(t,c='ok'){$('sync').innerHTML=`<i class="dot ${c}"></i><span>${esc(t)}</span>`}
+function baseSync(){if(!db)return setSync('Not saving — storage unavailable','err');if(!navigator.onLine)return setSync('Offline · saved on device','pend');if(!sb)return setSync(cloudMsg||'Saved on device','pend');setSync(user?'Signed in · tap Sync now':'Saved on device · not signed in','ok')}
+/* ---------- routing ---------- */
+function go(v){if(location.hash==='#'+v)show(v);else location.hash=v}
+function show(v){if(!V.includes(v))v='dashboard';view=v;document.querySelectorAll('.view').forEach(s=>s.classList.toggle('hidden',s.id!=='v-'+v));
+ document.querySelectorAll('#nav button').forEach(b=>{const on=b.dataset.view===v;b.classList.toggle('active',on);on?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');if(on&&b.scrollIntoView)b.scrollIntoView({inline:'center',block:'nearest'})});
+ if(v==='settings')fillSettings();window.scrollTo(0,0);render()}
+const R={dashboard:rDash,sleep:()=>rTrk('sleep'),nap:()=>rTrk('nap'),calendar:rCal,insights:rIns,diary:rDiary,account:rAcct,settings:fillSettings};
+function render(){try{R[view]()}catch(e){console.error(e);toast('Display error: '+e.message)}}
+/* ---------- charts ---------- */
+function chart(days,m){const g=S.goal,mx=Math.max(g*1.2,...days.map(d=>m[d]||0)),long=days.length>10;
+ return `<div class="chart" style="--g:${(g/mx*100).toFixed(1)}%"><div class="plots"><div class="goal"></div>`+days.map((d,i)=>{const v=m[d]||0;return `<div class="col" title="${d}: ${fd(v)}"><div class="bar${v>=g?' ok':''}" style="height:${v?Math.max(v/mx*100,2):0}%;animation-delay:${i*18}ms">${!long&&v?`<i>${(v/60).toFixed(1)}</i>`:''}</div></div>`}).join('')+`</div><div class="lbls">`+days.map((d,i)=>`<span>${long?(i%5===0?+d.slice(8):''):new Date(d+'T00:00').toLocaleDateString(undefined,{weekday:'narrow'})}</span>`).join('')+`</div></div>`}
+/* ---------- dashboard ---------- */
+function rDash(){const sm=dmap('sleep'),nm=dmap('nap'),days=lastN(7),v=days.map(d=>sm[d]).filter(Boolean),l=live('sleep').sort((a,b)=>ts(b.endAt)-ts(a.endAt))[0];
+ $('dash-stats').innerHTML=stat(l?fd(mins(l)):'—','Last sleep'+(l?' · '+fdt(l.endAt):''))+stat(v.length?fd(avgOf(v)):'—','7-day average')+stat(v.length?`${v.filter(x=>x>=S.goal).length}/${v.length}`:'—','Nights at goal')+stat(fd(nm[iso(today())]||0),'Naps today');
+ $('dash-chart').innerHTML=l?chart(days,sm):'';$('dash-empty').classList.toggle('hidden',!!l)}
+/* ---------- sleep & nap trackers ---------- */
+const trkHTML=k=>{const s=k==='sleep';return `<div class="head"><div><h2>${s?'Sleep tracker':'Nap tracker'}</h2><div class="sub">${s?'Overnight sleep is supported — just set bedtime and wake time.':'Naps are stored separately from overnight sleep.'}</div></div></div>
+<div class="grid" id="${k}-stats" style="margin-top:12px"></div>
+<section class="panel"><div class="head"><h2 id="${k}-title"></h2><span class="pill" id="${k}-mode"></span></div>
+<div class="fields"><div class="field"><label for="${k}-s">${s?'Bedtime':'Nap start'}</label><input type="datetime-local" id="${k}-s"></div><div class="field"><label for="${k}-e">${s?'Wake-up time':'Nap end'}</label><input type="datetime-local" id="${k}-e"></div>
+<div class="field"><label for="${k}-q">Quality (optional)</label><select id="${k}-q"><option value="">Not rated</option><option>Excellent</option><option>Good</option><option>Average</option><option>Poor</option></select></div>
+<div class="field"><label for="${k}-n">Note (optional)</label><input type="text" id="${k}-n" maxlength="500"></div></div>
+<div class="duration"><div><div class="sub">DURATION</div><strong id="${k}-dur">—</strong></div><div class="sub" id="${k}-ov"></div></div>
+<div class="err" id="${k}-err" role="alert"></div>
+<div class="row"><button type="button" class="btn primary" data-act="save" data-k="${k}">Save</button><button type="button" class="btn" data-act="cancel" data-k="${k}">Cancel / new</button></div></section>
+<section class="panel"><h2>History</h2><div class="list" id="${k}-list"></div></section>`};
+function dflt(k){const base=new Date(sel+'T00:00');let e=new Date(base.getTime()+(k==='sleep'?7:14.5)*36e5);const n=new Date();if(e>n)e=n;e.setSeconds(0,0);return [new Date(e-(k==='sleep'?S.goal:30)*6e4),e]}
+function fillForm(k,r){const [a,b]=r?[r.startAt,r.endAt]:dflt(k).map(ldt);$(k+'-s').value=a;$(k+'-e').value=b;$(k+'-q').value=r?r.quality:'';$(k+'-n').value=r?r.note:'';$(k+'-err').textContent='';updDur(k)}
+function updDur(k){const a=Date.parse($(k+'-s').value),b=Date.parse($(k+'-e').value),ok=a&&b&&b>a;$(k+'-dur').textContent=ok?fd((b-a)/6e4):'—';$(k+'-ov').textContent=ok&&$(k+'-s').value.slice(0,10)!==$(k+'-e').value.slice(0,10)?'Spans midnight':''}
+function recRow(r){return `<div class="listrow"><div><b>${fd(mins(r))}</b> <span class="muted">${esc(fdt(r.startAt))} · ${esc(ft(r.startAt))} → ${esc(ft(r.endAt))}</span>${r.quality?`<span class="pill">${esc(r.quality)}</span>`:''}${r.note?`<div class="sub">${esc(r.note)}</div>`:''}</div><div class="acts"><button type="button" class="btn small" data-act="edit" data-k="${r.kind}" data-id="${esc(r.id)}">Edit</button><button type="button" class="btn small danger" data-act="del" data-k="${r.kind}" data-id="${esc(r.id)}">Delete</button></div></div>`}
+function rTrk(k){const l=live(k).sort((a,b)=>ts(b.startAt)-ts(a.startAt)),m=dmap(k),t=iso(today()),days=Object.keys(m);
+ $(k+'-title').textContent=edit[k]?'Edit record':(k==='sleep'?'Log sleep':'Log a nap');$(k+'-mode').textContent=edit[k]?'Editing':'New';
+ $(k+'-stats').innerHTML=k==='sleep'?stat(l[0]?fd(mins(l[0])):'—','Latest sleep')+stat(days.length?fd(avgOf(days.map(d=>m[d]))):'—','Average / night')+stat(fd(S.goal),'Goal · <a href="#settings" style="color:var(--accent)">change</a>')+stat(String(l.length),'Records')
+  :stat(fd(m[t]||0),'Naps today')+stat(days.length?fd(avgOf(days.map(d=>m[d]))):'—','Average / nap day')+stat(fd(l.reduce((a,r)=>a+mins(r),0)),'Total nap time')+stat(String(l.length),'Records');
+ $(k+'-list').innerHTML=l.length?l.slice(0,100).map(recRow).join('')+(l.length>100?'<div class="sub">Showing latest 100. Export CSV for all.</div>':''):`<div class="empty"><b>No ${k==='sleep'?'sleep records':'naps'} yet</b>Use the form above to add one.</div>`}
+async function saveRec(k){const s=$(k+'-s').value,e=$(k+'-e').value,a=Date.parse(s),b=Date.parse(e),old=recs.find(r=>r.id===edit[k]);let err='';
+ if(!s||!e)err='Enter both start and end times.';else if(!(b>a))err='The end time must be after the start time.';
+ else if((b-a)/6e4>K[k].max)err=`A ${k} record can be at most ${K[k].max/60} hours.`;
+ else if(a>Date.now()+6e4||b>Date.now()+6e4)err='Times cannot be in the future.';
+ else if(recs.some(r=>!r.deleted&&r.kind===k&&r.id!==edit[k]&&a<Date.parse(r.endAt)&&b>Date.parse(r.startAt)))err='This overlaps another saved record. Edit that one instead.';
+ $(k+'-err').textContent=err;if(err)return;
+ const r={...(old||{}),id:old?old.id:uuid(),kind:k,startAt:s,endAt:e,quality:$(k+'-q').value,note:$(k+'-n').value.trim(),updatedAt:new Date().toISOString(),deleted:false};
+ try{await putR(r)}catch(x){$(k+'-err').textContent='Could not save to this device: '+x.message;return}
+ setRec(r);edit[k]=null;sel=dayOf(r);fillForm(k,null);render();toast('Saved');if(!db)toast('Saved in memory only — storage unavailable')}
+async function delRec(k,id){const r=recs.find(x=>x.id===id);if(!r||!await ask('Delete this record?',`${fd(mins(r))} on ${fdt(r.startAt)}. This cannot be undone.`))return;
+ const d={...r,deleted:true,updatedAt:new Date().toISOString()};try{await putR(d)}catch(x){return toast('Could not delete: '+x.message)}setRec(d);if(edit[k]===id){edit[k]=null;fillForm(k,null)}render();toast('Deleted')}
+/* ---------- calendar ---------- */
+function rCal(){const y=cur.getFullYear(),mo=cur.getMonth(),sm=dmap('sleep'),nm=dmap('nap'),dd=new Set(diary.filter(d=>!d.deleted).map(d=>d.date)),t=iso(today()),off=(new Date(y,mo,1).getDay()-S.ws+7)%7,n=new Date(y,mo+1,0).getDate();
+ $('cal-label').textContent=cur.toLocaleDateString(undefined,{month:'long',year:'numeric'});let h='';
+ for(let i=0;i<7;i++)h+=`<div class="dow">${new Date(2024,0,7+(S.ws+i)%7).toLocaleDateString(undefined,{weekday:'short'})}</div>`;
+ for(let i=0;i<off;i++)h+='<div></div>';
+ for(let d=1;d<=n;d++){const ds=`${y}-${p2(mo+1)}-${p2(d)}`,v=sm[ds];h+=`<button type="button" class="day ${v?(v>=S.goal?'good':'low'):''}${ds===sel?' sel':''}${ds===t?' today':''}" data-act="pick" data-date="${ds}" aria-label="${ds}: ${v?fd(v)+' sleep':'no sleep recorded'}"><span class="dn">${d}</span><span class="hv">${v?(v/60).toFixed(1)+'h':'·'}</span><span class="mk">${nm[ds]?'<i></i>':''}${dd.has(ds)?'<i class="d"></i>':''}</span></button>`}
+ $('cal').innerHTML=h;const dt=new Date(sel+'T00:00');$('day-title').textContent=dt.toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+ const rs=recs.filter(r=>!r.deleted&&mins(r)>0&&dayOf(r)===sel).sort((a,b)=>ts(a.startAt)-ts(b.startAt)),ds=diary.filter(d=>!d.deleted&&d.date===sel);
+ $('day-list').innerHTML=rs.length||ds.length?rs.map(r=>`<div class="sub" style="margin:0">${r.kind==='nap'?'Nap':'Sleep'}</div>`+recRow(r)).join('')+ds.map(diaryRow).join(''):'<div class="empty">Nothing recorded for this day.</div>'}
+/* ---------- insights ---------- */
+function rIns(){const sl=live('sleep'),has=sl.length>0;$('ins-empty').classList.toggle('hidden',has);$('ins-body').classList.toggle('hidden',!has);document.querySelectorAll('#seg button').forEach(b=>b.classList.toggle('on',+b.dataset.n===insN));if(!has)return;
+ const m=dmap('sleep'),g=S.goal,days=lastN(insN),v=days.map(d=>m[d]).filter(Boolean),bt=sl.filter(r=>days.includes(dayOf(r))).map(r=>{const d=new Date(r.startAt);const x=d.getHours()*60+d.getMinutes();return x<720?x+1440:x});
+ let c='—',cn='Needs 3+ nights';if(bt.length>=3){const mu=avgOf(bt),sd=Math.sqrt(avgOf(bt.map(x=>(x-mu)**2)));c='±'+Math.round(sd)+'m';cn=sd<=30?'Bedtime very consistent':sd<=60?'Bedtime fairly consistent':'Bedtime irregular'}
+ $('ins-stats').innerHTML=stat(v.length?fd(avgOf(v)):'—','Average / night')+stat(fd(v.reduce((a,b)=>a+b,0)),'Total sleep')+stat(c,cn)+stat(v.length?Math.round(v.filter(x=>x>=g).length/v.length*100)+'%':'—','Goal achieved')+stat(v.length?fd(Math.max(...v)):'—','Longest night')+stat(`${v.length}/${insN}`,'Days recorded');
+ $('ins-ct').textContent=insN===7?'Last 7 days':'Last 30 days';$('ins-chart').innerHTML=v.length?chart(days,m):'<div class="empty">No sleep recorded in this period.</div>';
+ const wk=[];for(let i=0;i<4;i++){const d=lastN(7,7*i),x=d.map(q=>m[q]).filter(Boolean);wk.push(`<div class="listrow"><span>${esc(fdt(d[0]+'T00:00'))} – ${esc(fdt(d[6]+'T00:00'))}</span><span>${x.length?`<b>${fd(avgOf(x))}</b> avg · ${x.length} night${x.length>1?'s':''} · ${Math.round(x.filter(q=>q>=g).length/x.length*100)}% at goal`:'<span class="muted">No data</span>'}</span></div>`)}
+ $('ins-weeks').innerHTML=wk.join('');const mo=[];for(let i=0;i<6;i++){const d=new Date(today().getFullYear(),today().getMonth()-i,1),pre=iso(d).slice(0,7),x=Object.keys(m).filter(q=>q.startsWith(pre)).map(q=>m[q]);mo.push(`<div class="listrow"><span>${d.toLocaleDateString(undefined,{month:'long',year:'numeric'})}</span><span>${x.length?`<b>${fd(avgOf(x))}</b> avg · ${x.length} night${x.length>1?'s':''} · ${fd(x.reduce((a,b)=>a+b,0))} total`:'<span class="muted">No data</span>'}</span></div>`)}
+ $('ins-months').innerHTML=mo.join('')}
+/* ---------- diary ---------- */
+function diaryRow(d){return `<div class="listrow"><div><b>${esc(new Date(d.date+'T00:00').toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short',year:'numeric'}))}</b>${d.mood?`<span class="pill">${esc(d.mood)}</span>`:''}<div style="margin-top:3px;white-space:pre-wrap">${esc(d.text)}</div></div><div class="acts"><button type="button" class="btn small" data-act="dedit" data-id="${esc(d.id)}">Edit</button><button type="button" class="btn small danger" data-act="ddel" data-id="${esc(d.id)}">Delete</button></div></div>`}
+function rDiary(){const l=diary.filter(d=>!d.deleted).sort((a,b)=>b.date.localeCompare(a.date)||ts(b.updatedAt)-ts(a.updatedAt));$('d-mode').textContent=dEdit?'Editing':'New entry';$('d-list').innerHTML=l.length?l.map(diaryRow).join(''):'<div class="empty"><b>No diary entries yet</b>Write your first note above.</div>'}
+function dForm(d){$('d-date').value=d?d.date:sel;$('d-mood').value=d?d.mood:'';$('d-text').value=d?d.text:'';$('d-err').textContent=''}
+function dSave(){const date=$('d-date').value,text=$('d-text').value.trim();if(!date){$('d-err').textContent='Choose a date.';return}if(!text){$('d-err').textContent='Write a note before saving.';return}
+ const old=diary.find(x=>x.id===dEdit),n={...(old||{}),id:old?old.id:uuid(),date,mood:$('d-mood').value,text,updatedAt:new Date().toISOString(),deleted:false};if(!old)n.createdAt=n.updatedAt;
+ const prev=diary.slice();old?diary[diary.indexOf(old)]=n:diary.push(n);if(!saveDiary()){diary=prev;return}dEdit=null;dForm(null);render();toast('Diary saved')}
+async function dDel(id){const d=diary.find(x=>x.id===id);if(!d||!await ask('Delete this diary entry?','This cannot be undone.'))return;const prev=diary.slice();diary[diary.indexOf(d)]={...d,deleted:true,updatedAt:new Date().toISOString()};if(!saveDiary()){diary=prev;return}if(dEdit===id){dEdit=null;dForm(null)}render();toast('Deleted')}
+/* ---------- settings, export, import ---------- */
+function fillSettings(){$('set-goal').value=S.goal/60;$('set-theme').value=S.theme;$('set-tf').value=S.tf;$('set-ws').value=S.ws;$('data-info').textContent=`${live('sleep').length} sleep records · ${live('nap').length} naps · ${diary.filter(d=>!d.deleted).length} diary entries on this device${db?'':' (storage unavailable — not persisted!)'}`}
+function dl(name,text,type){const u=URL.createObjectURL(new Blob([text],{type}));const a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}
+const csvc=v=>{v=String(v??'');if(/^[=+\-@\t\r]/.test(v))v="'"+v;return /[",\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+function expCSV(){const l=recs.filter(r=>!r.deleted&&mins(r)>0).sort((a,b)=>ts(a.startAt)-ts(b.startAt));if(!l.length)return toast('Nothing to export yet');
+ dl(`somnia-records-${iso(new Date())}.csv`,'\ufeffid,type,start,end,duration_minutes,quality,note,updated_at\n'+l.map(r=>[r.id,r.kind,r.startAt,r.endAt,Math.round(mins(r)),r.quality,r.note,r.updatedAt].map(csvc).join(',')).join('\n'),'text/csv');toast('CSV exported')}
+const backupObj=()=>({app:'SOMNIA',version:2,exportedAt:new Date().toISOString(),settings:S,records:recs.filter(r=>!r.deleted),diary:diary.filter(d=>!d.deleted)});
+function expJSON(){dl(`somnia-backup-${iso(new Date())}.json`,JSON.stringify(backupObj(),null,1),'application/json');toast('Backup downloaded')}
+function parseCSV(t){const o=[];let row=[],c='',q=false;t=t.replace(/^\ufeff/,'');for(let i=0;i<t.length;i++){const ch=t[i];if(q){if(ch==='"'){if(t[i+1]==='"'){c+='"';i++}else q=false}else c+=ch}else if(ch==='"')q=true;else if(ch===','){row.push(c);c=''}else if(ch==='\n'||ch==='\r'){if(ch==='\r'&&t[i+1]==='\n')i++;row.push(c);c='';o.push(row);row=[]}else c+=ch}
+ if(c||row.length){row.push(c);o.push(row)}const h=(o.shift()||[]).map(x=>x.trim().toLowerCase());return o.filter(r=>r.some(x=>x.trim())).map(r=>Object.fromEntries(h.map((k,i)=>[k,(r[i]||'').trim()])))}
+const nd=v=>{v=String(v||'').trim();const m=v.match(/^(\d{4}-\d\d-\d\d)[T ](\d\d:\d\d)(?::\d\d(?:\.\d+)?)?$/);if(m)return m[1]+'T'+m[2];const d=new Date(v);return v&&!isNaN(d)?ldt(d):null};
+async function doImport(){const f=$('imp').files[0];if(!f)return toast('Choose a file first');if(f.size>8e6)return toast('File is too large (8 MB max)');let rows=[],dia=[],set=null;
+ try{const t=await f.text();if(/\.json$/i.test(f.name)||t.trim()[0]==='{'){const j=JSON.parse(t);rows=j.records||[];dia=j.diary||[];set=j.settings}else rows=parseCSV(t)}catch(e){return toast('Could not read file: '+e.message)}
+ const lc=o=>Object.fromEntries(Object.entries(o||{}).map(([k,v])=>[k.toLowerCase(),v]));let bad=0;const add=[],upd=[];let keep=0;
+ for(const x0 of rows){const o=lc(x0),k=/nap/i.test(o.type||o.kind||'')?'nap':'sleep',a=nd(o.start||o.startat||o.start_at),b=nd(o.end||o.endat||o.end_at);
+  if(!a||!b||!(Date.parse(b)>Date.parse(a))||(Date.parse(b)-Date.parse(a))/6e4>K[k].max){bad++;continue}
+  const u=ts(o.updated_at||o.updatedat)?new Date(ts(o.updated_at||o.updatedat)).toISOString():new Date().toISOString();
+  const r={id:UU.test(o.id)?o.id:uuid(),kind:k,startAt:a,endAt:b,quality:String(o.quality||'').slice(0,40),note:String(o.note||'').replace(/^'(?=[=+\-@])/,'').slice(0,2000),updatedAt:u,deleted:false},ex=recs.find(z=>z.id===r.id);
+  if(!ex)add.push(r);else if(ts(ex.updatedAt)<ts(r.updatedAt))upd.push(r);else keep++}
+ const dAdd=[];for(const x0 of dia){const o=lc(x0);if(!/^\d{4}-\d\d-\d\d$/.test(o.date||'')||!String(o.text||'').trim()){bad++;continue}const id=UU.test(o.id)?o.id:uuid();if(!diary.some(d=>d.id===id))dAdd.push({id,date:o.date,mood:String(o.mood||''),text:String(o.text).slice(0,4000),updatedAt:o.updatedat||new Date().toISOString(),deleted:false})}
+ if(!add.length&&!upd.length&&!dAdd.length&&!set)return toast(`Nothing to import (${bad} invalid, ${keep} already present)`);
+ if(!await ask('Import data?',`New records: ${add.length}\nNewer versions of existing: ${upd.length}\nAlready up to date: ${keep}\nDiary entries: ${dAdd.length}\nInvalid rows skipped: ${bad}${set?'\nSettings in file will be restored.':''}`,'Import',false))return;
+ try{for(const r of [...add,...upd]){await putR(r);setRec(r)}}catch(e){return toast('Import stopped: '+e.message)}
+ if(dAdd.length){diary.push(...dAdd);saveDiary()}
+ if(set){const g=+set.goal;if(g>=60&&g<=960)S.goal=g;if(['dark','light','system'].includes(set.theme))S.theme=set.theme;if(['12h','24h'].includes(set.tf))S.tf=set.tf;if([0,1].includes(+set.ws))S.ws=+set.ws;saveS()}
+ $('imp').value='';render();toast(`Imported ${add.length+upd.length} records, ${dAdd.length} diary entries`)}
+async function clearAll(){if(!await ask('Clear all local data?','All records and diary notes on this device will be removed. A backup file downloads first. Cloud data is not touched.','Clear everything'))return;
+ try{expJSON();await clrR();recs=[];diary=[];saveDiary();edit={sleep:null,nap:null};['sleep','nap'].forEach(k=>fillForm(k,null));render();toast('Local data cleared')}catch(e){toast('Could not clear: '+e.message)}}
+/* ---------- account & Supabase ---------- */
+const fe=e=>{const m=(e&&e.message)||String(e);if(/Invalid login/i.test(m))return 'Incorrect email or password.';if(/not confirmed/i.test(m))return 'Please confirm your email first — check your inbox.';if(/already registered/i.test(m))return 'This email is already registered. Try signing in.';if(/rate limit|too many|seconds/i.test(m))return 'Too many attempts. Please wait a minute and try again.';if(/failed to fetch|network|load failed/i.test(m))return 'Network problem. Check your connection.';if(/row-level|permission denied|policy/i.test(m))return 'The database rejected this (row-level security). Check the schema and policies are applied.';if(/does not exist|schema cache/i.test(m))return 'A database table is missing. Run schema.sql in Supabase.';return m};
+function acct(m,c=''){const e=$('acct-msg');e.textContent=m;e.className='notice '+c}
+function rAcct(){$('acct-out').classList.toggle('hidden',!!user);$('acct-in').classList.toggle('hidden',!user);if(user)$('a-user').textContent=user.email||user.id;
+ if(!sb)acct(cloudMsg||'Cloud is not configured.','bad');else if(!user&&!$('acct-msg').classList.contains('bad')&&!$('acct-msg').classList.contains('ok'))acct('Not signed in. Local tracking works without an account.')}
+async function plan(){if(!sb||!user)return;try{const {data}=await sb.from('entitlements').select('plan,status').eq('user_id',user.id).maybeSingle();$('a-plan').textContent=data?`${data.plan} (${data.status})`:'No plan on record'}catch(e){$('a-plan').textContent='—'}}
+function initCloud(){const c=window.SOMNIA_CONFIG||{};if(!c.url||!c.anonKey||/YOUR_/.test(c.url+c.anonKey)){cloudMsg='Cloud sync not configured · saved on device';return}
+ if(!window.supabase){cloudMsg='Cloud library not loaded (offline?) · saved on device';return}
+ try{sb=window.supabase.createClient(c.url,c.anonKey)}catch(e){cloudMsg='Cloud setup error · saved on device';return}
+ sb.auth.getSession().then(({data})=>{user=(data.session&&data.session.user)||null;rAcct();baseSync();setTimeout(plan,0)});
+ sb.auth.onAuthStateChange((_e,s)=>{user=(s&&s.user)||null;setTimeout(()=>{rAcct();baseSync();plan()},0)})}
+async function auth(kind){if(!sb)return acct(cloudMsg||'Cloud login is not configured.','bad');const em=$('a-email').value.trim(),pw=$('a-pw').value,re=location.origin+location.pathname;
+ if(!/^\S+@\S+\.\S+$/.test(em))return acct('Enter a valid email address.','bad');
+ try{acct('Working…');
+  if(kind==='otp'){const {error}=await sb.auth.signInWithOtp({email:em,options:{emailRedirectTo:re}});if(error)throw error;return acct(`Magic link sent to ${em}. Open it on this device.`,'ok')}
+  if(pw.length<6)return acct('Password must be at least 6 characters.','bad');
+  if(kind==='up'){const {data,error}=await sb.auth.signUp({email:em,password:pw,options:{emailRedirectTo:re}});if(error)throw error;if(data.user&&data.user.identities&&!data.user.identities.length)return acct('This email is already registered. Try signing in.','bad');acct(data.session?'Account created — you are signed in.':'Account created. Check your email to confirm, then sign in.','ok')}
+  else{const {error}=await sb.auth.signInWithPassword({email:em,password:pw});if(error)throw error;acct('Signed in. Tap Sync now to merge cloud and device records.','ok')}
+  $('a-pw').value=''}catch(e){acct(fe(e),'bad')}}
+async function chunkUp(tbl,rows){for(let i=0;i<rows.length;i+=200){const {error}=await sb.from(tbl).upsert(rows.slice(i,i+200),{onConflict:'id'});if(error)throw error}return rows.length}
+async function sync(){if(!sb)return acct(cloudMsg||'Cloud sync is not configured.','bad');if(!user)return acct('Sign in first.','bad');if(!navigator.onLine)return acct('You are offline. Records stay safe on this device.','bad');if(busy)return;busy=true;setSync('Syncing…','pend');acct('Syncing…');
+ const tz=Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC',uid=user.id;let pulled=0,pushed=0;
+ try{
+  for(const k of ['sleep','nap']){const {data,error}=await sb.from(K[k].tbl).select('*').eq('user_id',uid);if(error)throw error;const cm=new Map(data.map(x=>[x.id,x]));
+   for(const c of data){const l=recs.find(x=>x.id===c.id);if(!l){if(!c.deleted_at){const r=norm({id:c.id,kind:k,startAt:ldt(new Date(c.start_at)),endAt:ldt(new Date(c.end_at)),quality:c.quality,note:c.note,updatedAt:c.updated_at,tz:c.timezone});await putR(r);recs.push(r);pulled++}}
+    else if(ts(c.updated_at)>ts(l.updatedAt)){const r=c.deleted_at?{...l,deleted:true,updatedAt:c.updated_at}:norm({...l,startAt:ldt(new Date(c.start_at)),endAt:ldt(new Date(c.end_at)),quality:c.quality,note:c.note,updatedAt:c.updated_at,deleted:false});await putR(r);setRec(r);pulled++}}
+   const up=recs.filter(r=>r.kind===k&&mins(r)>0&&(cm.has(r.id)?ts(r.updatedAt)>ts(cm.get(r.id).updated_at):!r.deleted)).map(r=>({id:r.id,user_id:uid,start_at:new Date(r.startAt).toISOString(),end_at:new Date(r.endAt).toISOString(),timezone:r.tz||tz,quality:r.quality||null,note:r.note||null,version:((cm.get(r.id)||{}).version||0)+1,updated_at:r.updatedAt,deleted_at:r.deleted?r.updatedAt:null}));
+   pushed+=await chunkUp(K[k].tbl,up)}
+  {const {data,error}=await sb.from('diary_entries').select('*').eq('user_id',uid);if(error)throw error;const cm=new Map(data.map(x=>[x.id,x]));
+   for(const c of data){const i=diary.findIndex(x=>x.id===c.id),n={id:c.id,date:c.entry_date,mood:c.mood||'',text:c.note,updatedAt:c.updated_at,deleted:!!c.deleted_at};if(i<0){if(!n.deleted){diary.push(n);pulled++}}else if(ts(c.updated_at)>ts(diary[i].updatedAt)){diary[i]=n;pulled++}}
+   const up=diary.filter(d=>cm.has(d.id)?ts(d.updatedAt)>ts(cm.get(d.id).updated_at):!d.deleted).map(d=>({id:d.id,user_id:uid,entry_date:d.date,mood:d.mood||null,note:d.text,updated_at:d.updatedAt,deleted_at:d.deleted?d.updatedAt:null}));pushed+=await chunkUp('diary_entries',up);saveDiary()}
+  {const {data,error}=await sb.from('user_settings').select('*').eq('user_id',uid).maybeSingle();if(error)throw error;
+   if(data&&ts(data.updated_at)>ts(S.upd)){S={...S,goal:data.sleep_goal_minutes,theme:data.theme,tf:data.time_format,ws:data.week_starts_on,upd:data.updated_at};saveS(false);pulled++}
+   else{const {error:e2}=await sb.from('user_settings').upsert({user_id:uid,sleep_goal_minutes:Math.min(960,Math.max(60,S.goal)),theme:S.theme,time_format:S.tf,week_starts_on:S.ws,timezone:tz,updated_at:S.upd||new Date().toISOString()},{onConflict:'user_id'});if(e2)throw e2;pushed++}}
+  try{let id=localStorage.getItem('somniaDeviceId');if(!UU.test(id||'')){id=uuid();localStorage.setItem('somniaDeviceId',id)}await sb.from('sync_devices').upsert({id,user_id:uid,device_label:String(navigator.platform||'browser').slice(0,60),last_sync_at:new Date().toISOString()},{onConflict:'id'})}catch(e){}
+  render();setSync('Synced '+new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}),'ok');acct(`Sync complete: ${pulled} change${pulled===1?'':'s'} received, ${pushed} sent.`,'ok')
+ }catch(e){setSync('Sync failed · saved on device','err');acct('Sync failed: '+fe(e)+' Your data is safe on this device.','bad')}finally{busy=false}}
+/* ---------- events (wired first so navigation always works) ---------- */
+document.addEventListener('click',e=>{const t=e.target.closest('[data-view],[data-act]');if(!t)return;
+ if(t.dataset.view){e.preventDefault();return go(t.dataset.view)}
+ const a=t.dataset.act,k=t.dataset.k,id=t.dataset.id;
+ try{switch(a){
+  case 'theme':S.theme=document.body.classList.contains('light')?'dark':'light';saveS();break;
+  case 'save':saveRec(k);break;
+  case 'cancel':edit[k]=null;fillForm(k,null);render();break;
+  case 'edit':{const r=recs.find(x=>x.id===id);if(r){edit[r.kind]=r.id;fillForm(r.kind,r);go(r.kind)}break}
+  case 'del':delRec(k,id);break;
+  case 'pick':sel=t.dataset.date;render();break;
+  case 'addfor':if(k==='diary'){dEdit=null;dForm(null)}else{edit[k]=null;fillForm(k,null)}go(k);break;
+  case 'mprev':cur=new Date(cur.getFullYear(),cur.getMonth()-1,1);render();break;
+  case 'mnext':cur=new Date(cur.getFullYear(),cur.getMonth()+1,1);render();break;
+  case 'mtoday':cur=new Date();cur.setDate(1);sel=iso(today());render();break;
+  case 'range':insN=+t.dataset.n;render();break;
+  case 'dsave':dSave();break;
+  case 'dclear':dEdit=null;dForm(null);render();break;
+  case 'dedit':{const d=diary.find(x=>x.id===id);if(d){dEdit=id;dForm(d);go('diary');window.scrollTo(0,0)}break}
+  case 'ddel':dDel(id);break;
+  case 'signup':auth('up');break;case 'otp':auth('otp');break;case 'sync':sync();break;
+  case 'signout':if(sb)sb.auth.signOut().then(({error})=>{if(error)acct(fe(error),'bad');else{user=null;acct('Signed out. Records remain on this device.','ok');rAcct();baseSync()}});break;
+  case 'csv':expCSV();break;case 'backup':expJSON();break;case 'import':doImport();break;case 'clear':clearAll();break}
+ }catch(x){console.error(x);toast('Error: '+x.message)}});
+document.addEventListener('input',e=>{const m=/^(sleep|nap)-[se]$/.exec(e.target.id);if(m)updDur(m[1])});
+document.addEventListener('change',e=>{const i=e.target.id,v=e.target.value;
+ if(i==='set-goal'){const h=parseFloat(v);if(!(h>=1&&h<=16)){toast('Goal must be 1–16 hours');e.target.value=S.goal/60;return}S.goal=Math.round(h*60)}
+ else if(i==='set-theme')S.theme=v;else if(i==='set-tf')S.tf=v;else if(i==='set-ws')S.ws=+v;else return;saveS();toast('Saved')});
+$('a-form').addEventListener('submit',async e=>{e.preventDefault();if(!sb)return acct(cloudMsg||'Cloud login is not configured.','bad');const em=$('a-email').value.trim(),pw=$('a-pw').value;if(!/^\S+@\S+\.\S+$/.test(em)||!pw)return acct('Enter your email and password.','bad');
+ try{acct('Signing in…');const {error}=await sb.auth.signInWithPassword({email:em,password:pw});if(error)throw error;$('a-pw').value='';acct('Signed in. Tap Sync now to merge cloud and device records.','ok')}catch(x){acct(fe(x),'bad')}});
+window.addEventListener('hashchange',()=>show(location.hash.slice(1)));
+window.addEventListener('online',baseSync);window.addEventListener('offline',baseSync);
+if(matchMedia)matchMedia('(prefers-color-scheme: light)').addEventListener&&matchMedia('(prefers-color-scheme: light)').addEventListener('change',theme);
+window.addEventListener('error',e=>console.error('SOMNIA error:',e.message));
+/* ---------- boot ---------- */
+(async()=>{
+ $('v-sleep').innerHTML=trkHTML('sleep');$('v-nap').innerHTML=trkHTML('nap');loadS();loadDiary();theme();
+ try{if(!('indexedDB' in window))throw new Error('IndexedDB unavailable');db=await openDB();recs=(await allR()).map(norm)}
+ catch(e){db=null;const b=$('banner');b.textContent='Local storage is unavailable ('+e.message+'). Records will NOT persist after closing this tab — export a backup often.';b.classList.remove('hidden')}
+ try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
+ ['sleep','nap'].forEach(k=>fillForm(k,null));dForm(null);initCloud();baseSync();show(location.hash.slice(1)||'dashboard');
+ if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('./sw.js').catch(()=>{})
+})();
 })();
 </script>
-</body></html>
+</body>
+</html>
