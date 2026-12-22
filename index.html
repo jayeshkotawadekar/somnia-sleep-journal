@@ -110,7 +110,7 @@ dialog{border:1px solid var(--line);border-radius:20px;background:var(--panel);c
   <div id="acct-out"><form id="a-form" novalidate><div class="fields"><div class="field full"><label for="a-email">Email</label><input id="a-email" type="email" autocomplete="email" inputmode="email" placeholder="you@example.com"></div>
    <div class="field full"><label for="a-pw">Password</label><input id="a-pw" type="password" autocomplete="current-password" placeholder="At least 6 characters"></div></div>
    <div class="row"><button type="submit" class="btn primary">Sign in</button><button type="button" class="btn" data-act="signup">Create account</button><button type="button" class="btn" data-act="otp">Email me a magic link</button></div></form></div>
-  <div id="acct-in" class="hidden"><div class="list"><div class="listrow"><span>Signed in as</span><b id="a-user"></b></div><div class="listrow"><span>Plan</span><b id="a-plan">—</b></div></div>
+  <div id="acct-in" class="hidden"><div id="legacy" class="notice hidden"><p id="legacy-info"></p><button type="button" class="btn" data-act="claim">Copy to this account</button></div><div class="list"><div class="listrow"><span>Signed in as</span><b id="a-user"></b></div><div class="listrow"><span>Plan</span><b id="a-plan">—</b></div></div>
    <div class="row"><button type="button" class="btn primary" data-act="sync">Sync now</button><button type="button" class="btn danger" data-act="signout">Sign out</button></div></div>
  </section>
 </section>
@@ -132,12 +132,12 @@ dialog{border:1px solid var(--line);border-radius:20px;background:var(--panel);c
 </div>
 <dialog id="dlg"><h2 id="dlg-t"></h2><p id="dlg-m" class="sub" style="font-size:14px;white-space:pre-line"></p><div class="row" style="justify-content:flex-end"><button type="button" class="btn" id="dlg-no">Cancel</button><button type="button" class="btn" id="dlg-ok">OK</button></div></dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="./config.js"></script>
 <script>
 (()=>{'use strict';
 /* ---------- helpers ---------- */
-const $=i=>document.getElementById(i),DBN='somnia-local-v1',ST='records';
+const $=i=>document.getElementById(i),LDB='somnia-local-v1',ST='records';
 const K={sleep:{max:1440,tbl:'sleep_entries'},nap:{max:360,tbl:'nap_entries'}};
 const V=['dashboard','sleep','calendar','insights','diary','nap','account','settings'];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -158,14 +158,14 @@ const stat=(n,l)=>`<div class="stat"><div class="num">${n}</div><div class="lbl"
 let toastT;const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),3200)};
 const ask=(title,msg,ok='Delete',danger=true)=>new Promise(res=>{const d=$('dlg');if(!d.showModal)return res(confirm(title+'\n\n'+msg));let r=false;$('dlg-t').textContent=title;$('dlg-m').textContent=msg;const b=$('dlg-ok');b.textContent=ok;b.className='btn '+(danger?'danger':'primary');b.onclick=()=>{r=true;d.close()};$('dlg-no').onclick=()=>d.close();d.onclose=()=>res(r);d.showModal()});
 /* ---------- state ---------- */
-let db=null,recs=[],diary=[],S={goal:480,theme:'dark',tf:'24h',ws:1,upd:null},sb=null,user=null,busy=false,cloudMsg='',
+let UID=null,DBN='',db=null,recs=[],diary=[],S={goal:480,theme:'dark',tf:'24h',ws:1,upd:null},sb=null,user=null,busy=false,cloudMsg='',
  view='dashboard',cur=new Date(),sel=iso(today()),edit={sleep:null,nap:null},dEdit=null,insN=7;cur.setDate(1);
 /* ---------- settings & diary (localStorage) ---------- */
-function loadS(){try{const s=JSON.parse(localStorage.getItem('somniaSettings')||'null');if(s)S={...S,...s}}catch(e){}}
-function saveS(touch=true){if(touch)S.upd=new Date().toISOString();try{localStorage.setItem('somniaSettings',JSON.stringify(S))}catch(e){toast('Could not save settings on this device')}theme();render()}
+function loadS(){try{const s=JSON.parse(localStorage.getItem('somniaSettings:'+UID)||'null');if(s)S={...S,...s}}catch(e){}}
+function saveS(touch=true){if(touch)S.upd=new Date().toISOString();try{localStorage.setItem('somniaSettings:'+UID,JSON.stringify(S))}catch(e){toast('Could not save settings on this device')}theme();render()}
 function theme(){const l=S.theme==='light'||(S.theme==='system'&&matchMedia('(prefers-color-scheme: light)').matches);document.body.classList.toggle('light',l);const m=document.querySelector('meta[name=theme-color]');if(m)m.content=l?'#f4f2ff':'#080d1f'}
-function loadDiary(){try{diary=(JSON.parse(localStorage.getItem('somniaDiary')||'[]')||[]).map(d=>({...d,id:UU.test(d.id)?d.id:uuid(),deleted:!!d.deleted,updatedAt:d.updatedAt||d.createdAt||new Date(0).toISOString()}));saveDiary()}catch(e){diary=[]}}
-function saveDiary(){try{localStorage.setItem('somniaDiary',JSON.stringify(diary));return true}catch(e){toast('Could not save diary on this device');return false}}
+function loadDiary(){try{diary=(JSON.parse(localStorage.getItem('somniaDiary:'+UID)||'[]')||[]).map(d=>({...d,id:UU.test(d.id)?d.id:uuid(),deleted:!!d.deleted,updatedAt:d.updatedAt||d.createdAt||new Date(0).toISOString()}));saveDiary()}catch(e){diary=[]}}
+function saveDiary(){try{localStorage.setItem('somniaDiary:'+UID,JSON.stringify(diary));return true}catch(e){toast('Could not save diary on this device');return false}}
 /* ---------- IndexedDB ---------- */
 const openDB=()=>new Promise((ok,no)=>{const q=indexedDB.open(DBN,1);q.onupgradeneeded=()=>{if(!q.result.objectStoreNames.contains(ST))q.result.createObjectStore(ST,{keyPath:'id'})};q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)});
 const tx=(m,f)=>new Promise((ok,no)=>{const t=db.transaction(ST,m),r=f(t.objectStore(ST));t.oncomplete=()=>ok(r&&r.result);t.onerror=t.onabort=()=>no(t.error||new Error('Storage failed'))});
@@ -182,7 +182,7 @@ function setSync(t,c='ok'){$('sync').innerHTML=`<i class="dot ${c}"></i><span>${
 function baseSync(){if(!db)return setSync('Not saving — storage unavailable','err');if(!navigator.onLine)return setSync('Offline · saved on device','pend');if(!sb)return setSync(cloudMsg||'Saved on device','pend');setSync(user?'Signed in · tap Sync now':'Saved on device · not signed in','ok')}
 /* ---------- routing ---------- */
 function go(v){if(location.hash==='#'+v)show(v);else location.hash=v}
-function show(v){if(!V.includes(v))v='dashboard';view=v;document.querySelectorAll('.view').forEach(s=>s.classList.toggle('hidden',s.id!=='v-'+v));
+function show(v){if(!V.includes(v))v='dashboard';if(!UID)v='account';view=v;document.querySelectorAll('.view').forEach(s=>s.classList.toggle('hidden',s.id!=='v-'+v));
  document.querySelectorAll('#nav button').forEach(b=>{const on=b.dataset.view===v;b.classList.toggle('active',on);on?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');if(on&&b.scrollIntoView)b.scrollIntoView({inline:'center',block:'nearest'})});
  if(v==='settings')fillSettings();window.scrollTo(0,0);render()}
 const R={dashboard:rDash,sleep:()=>rTrk('sleep'),nap:()=>rTrk('nap'),calendar:rCal,insights:rIns,diary:rDiary,account:rAcct,settings:fillSettings};
@@ -282,14 +282,34 @@ async function clearAll(){if(!await ask('Clear all local data?','All records and
 /* ---------- account & Supabase ---------- */
 const fe=e=>{const m=(e&&e.message)||String(e);if(/Invalid login/i.test(m))return 'Incorrect email or password.';if(/not confirmed/i.test(m))return 'Please confirm your email first — check your inbox.';if(/already registered/i.test(m))return 'This email is already registered. Try signing in.';if(/rate limit|too many|seconds/i.test(m))return 'Too many attempts. Please wait a minute and try again.';if(/failed to fetch|network|load failed/i.test(m))return 'Network problem. Check your connection.';if(/row-level|permission denied|policy/i.test(m))return 'The database rejected this (row-level security). Check the schema and policies are applied.';if(/does not exist|schema cache/i.test(m))return 'A database table is missing. Run schema.sql in Supabase.';return m};
 function acct(m,c=''){const e=$('acct-msg');e.textContent=m;e.className='notice '+c}
-function rAcct(){$('acct-out').classList.toggle('hidden',!!user);$('acct-in').classList.toggle('hidden',!user);if(user)$('a-user').textContent=user.email||user.id;
- if(!sb)acct(cloudMsg||'Cloud is not configured.','bad');else if(!user&&!$('acct-msg').classList.contains('bad')&&!$('acct-msg').classList.contains('ok'))acct('Not signed in. Local tracking works without an account.')}
-async function plan(){if(!sb||!user)return;try{const {data}=await sb.from('entitlements').select('plan,status').eq('user_id',user.id).maybeSingle();$('a-plan').textContent=data?`${data.plan} (${data.status})`:'No plan on record'}catch(e){$('a-plan').textContent='—'}}
-function initCloud(){const c=window.SOMNIA_CONFIG||{};if(!c.url||!c.anonKey||/YOUR_/.test(c.url+c.anonKey)){cloudMsg='Cloud sync not configured · saved on device';return}
- if(!window.supabase){cloudMsg='Cloud library not loaded (offline?) · saved on device';return}
- try{sb=window.supabase.createClient(c.url,c.anonKey)}catch(e){cloudMsg='Cloud setup error · saved on device';return}
- sb.auth.getSession().then(({data})=>{user=(data.session&&data.session.user)||null;rAcct();baseSync();setTimeout(plan,0)});
- sb.auth.onAuthStateChange((_e,s)=>{user=(s&&s.user)||null;setTimeout(()=>{rAcct();baseSync();plan()},0)})}
+function rAcct(){$('acct-out').classList.toggle('hidden',!!UID);$('acct-in').classList.toggle('hidden',!UID);if(UID)$('a-user').textContent=(user&&user.email)||'Offline account';rLegacy();
+ if(!sb)acct(cloudMsg||'Cloud is not configured.','bad');else if(!user&&!$('acct-msg').classList.contains('bad')&&!$('acct-msg').classList.contains('ok'))acct('Not signed in. Sign in to open your journal.')}
+async function plan(){if(!sb||!user)return;try{const {data,error}=await sb.from('entitlements').select('plan,status,valid_until').eq('user_id',user.id).maybeSingle();if(error)throw error;
+ const pr=data&&['premium','lifetime'].includes(data.plan)&&['active','grace'].includes(data.status)&&(!data.valid_until||ts(data.valid_until)>Date.now());
+ $('a-plan').textContent=pr?'Premium'+(data.valid_until?' until '+new Date(data.valid_until).toLocaleDateString():''):'Basic (free)'}catch(e){$('a-plan').textContent='Could not check'}}
+const LAST='somniaLastUser',lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+function switchTo(id){try{id?localStorage.setItem(LAST,id):localStorage.removeItem(LAST)}catch(e){}location.reload()}
+async function initCloud(){const c=window.SOMNIA_CONFIG||{},last=lsGet(LAST);
+ if(!c.url||!c.anonKey||!window.supabase){cloudMsg='Cloud not available (offline?) · saved on device';UID=last;return}
+ sb=window.supabase.createClient(c.url.replace(/\/rest\/v1\/?$/,''),c.anonKey);
+ let s=null,err=null;try{const x=await sb.auth.getSession();s=x.data.session;err=x.error}catch(e){err=e}
+ user=(s&&s.user)||null;UID=user?user.id:(err||!navigator.onLine)?last:null;
+ try{UID?localStorage.setItem(LAST,UID):localStorage.removeItem(LAST)}catch(e){}
+ sb.auth.onAuthStateChange((ev,s)=>{const u=(s&&s.user)||null;if(ev==='SIGNED_OUT'){if(UID)switchTo(null);return}if(u){if(u.id!==UID)return switchTo(u.id);user=u;setTimeout(()=>{rAcct();plan()},0)}})}
+/* ---------- old shared data: copied only on request, never deleted ---------- */
+async function readLegacy(){const j=k=>{try{return JSON.parse(lsGet(k)||'null')}catch(e){return null}};
+ const rows=await new Promise(ok=>{const q=indexedDB.open(LDB,1);q.onupgradeneeded=()=>q.result.createObjectStore(ST,{keyPath:'id'});q.onerror=()=>ok([]);q.onsuccess=()=>{const d=q.result;try{const g=d.transaction(ST).objectStore(ST).getAll();g.onsuccess=()=>{ok(g.result);d.close()};g.onerror=()=>ok([])}catch(e){ok([])}}});
+ return {rows,diary:j('somniaDiary')||[],set:j('somniaSettings')}}
+async function rLegacy(){const box=$('legacy');if(!UID||!db||lsGet('somniaLegacyClaim'))return box.classList.add('hidden');
+ const l=await readLegacy(),n=l.rows.length+l.diary.length;box.classList.toggle('hidden',!n);
+ $('legacy-info').textContent=`This device has ${l.rows.length} sleep/nap records and ${l.diary.length} diary entries saved before accounts were separated.`}
+async function claimLegacy(){if(!UID||!db||lsGet('somniaLegacyClaim'))return;const who=(user&&user.email)||'this account';
+ if(!await ask('Are these records yours?',`Copy them into ${who} only if they belong to you. This can be done for one account only. The originals are kept.`,'Copy to my account',false))return;
+ try{const l=await readLegacy();for(const x of l.rows){if(!recs.some(r=>r.id===x.id)){const r=norm(x);await putR(r);setRec(r)}}
+  const before=diary.slice();for(const d of l.diary){const id=UU.test(d.id)?d.id:uuid();if(!diary.some(y=>y.id===id))diary.push({...d,id,deleted:!!d.deleted,updatedAt:d.updatedAt||d.createdAt||new Date(0).toISOString()})}
+  if(!saveDiary()){diary=before;return}
+  if(l.set&&!S.upd){S={...S,...l.set};saveS(false)}
+  localStorage.setItem('somniaLegacyClaim',UID);render();rLegacy();toast('Copied. Tap Sync now.')}catch(e){toast('Copy failed, originals are safe: '+e.message)}}
 async function auth(kind){if(!sb)return acct(cloudMsg||'Cloud login is not configured.','bad');const em=$('a-email').value.trim(),pw=$('a-pw').value,re=location.origin+location.pathname;
  if(!/^\S+@\S+\.\S+$/.test(em))return acct('Enter a valid email address.','bad');
  try{acct('Working…');
@@ -298,23 +318,29 @@ async function auth(kind){if(!sb)return acct(cloudMsg||'Cloud login is not confi
   if(kind==='up'){const {data,error}=await sb.auth.signUp({email:em,password:pw,options:{emailRedirectTo:re}});if(error)throw error;if(data.user&&data.user.identities&&!data.user.identities.length)return acct('This email is already registered. Try signing in.','bad');acct(data.session?'Account created — you are signed in.':'Account created. Check your email to confirm, then sign in.','ok')}
   else{const {error}=await sb.auth.signInWithPassword({email:em,password:pw});if(error)throw error;acct('Signed in. Tap Sync now to merge cloud and device records.','ok')}
   $('a-pw').value=''}catch(e){acct(fe(e),'bad')}}
-async function chunkUp(tbl,rows){for(let i=0;i<rows.length;i+=200){const {error}=await sb.from(tbl).upsert(rows.slice(i,i+200),{onConflict:'id'});if(error)throw error}return rows.length}
-async function sync(){if(!sb)return acct(cloudMsg||'Cloud sync is not configured.','bad');if(!user)return acct('Sign in first.','bad');if(!navigator.onLine)return acct('You are offline. Records stay safe on this device.','bad');if(busy)return;busy=true;setSync('Syncing…','pend');acct('Syncing…');
+let rejected=0;
+async function chunkUp(tbl,rows){let sent=0;for(let i=0;i<rows.length;i+=200){const part=rows.slice(i,i+200);const {data}=await sb.auth.getSession();
+ if(!data.session||data.session.user.id!==UID||part.some(x=>x.user_id!==UID))throw new Error('Account changed or session expired. Sign in again.');
+ const {error}=await sb.from(tbl).upsert(part,{onConflict:'id'});if(!error){sent+=part.length;continue}
+ if(error.code!=='42501')throw error;
+ for(const row of part){const x=await sb.from(tbl).upsert(row,{onConflict:'id'});if(!x.error)sent++;else if(x.error.code==='42501')rejected++;else throw x.error}}return sent}
+async function fetchAll(tbl,uid){const out=[];for(let i=0;;i+=1000){const {data,error}=await sb.from(tbl).select('*').eq('user_id',uid).order('id').range(i,i+999);if(error)return {error};out.push(...data);if(data.length<1000)return {data:out}}}
+async function sync(){if(!sb)return acct(cloudMsg||'Cloud sync is not configured.','bad');if(!user||user.id!==UID)return acct('Sign in first.','bad');if(!navigator.onLine)return acct('You are offline. Records stay safe on this device.','bad');if(busy)return;busy=true;rejected=0;setSync('Syncing…','pend');acct('Syncing…');
  const tz=Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC',uid=user.id;let pulled=0,pushed=0;
  try{
-  for(const k of ['sleep','nap']){const {data,error}=await sb.from(K[k].tbl).select('*').eq('user_id',uid);if(error)throw error;const cm=new Map(data.map(x=>[x.id,x]));
+  for(const k of ['sleep','nap']){const {data,error}=await fetchAll(K[k].tbl,uid);if(error)throw error;const cm=new Map(data.map(x=>[x.id,x]));
    for(const c of data){const l=recs.find(x=>x.id===c.id);if(!l){if(!c.deleted_at){const r=norm({id:c.id,kind:k,startAt:ldt(new Date(c.start_at)),endAt:ldt(new Date(c.end_at)),quality:c.quality,note:c.note,updatedAt:c.updated_at,tz:c.timezone});await putR(r);recs.push(r);pulled++}}
     else if(ts(c.updated_at)>ts(l.updatedAt)){const r=c.deleted_at?{...l,deleted:true,updatedAt:c.updated_at}:norm({...l,startAt:ldt(new Date(c.start_at)),endAt:ldt(new Date(c.end_at)),quality:c.quality,note:c.note,updatedAt:c.updated_at,deleted:false});await putR(r);setRec(r);pulled++}}
    const up=recs.filter(r=>r.kind===k&&mins(r)>0&&(cm.has(r.id)?ts(r.updatedAt)>ts(cm.get(r.id).updated_at):!r.deleted)).map(r=>({id:r.id,user_id:uid,start_at:new Date(r.startAt).toISOString(),end_at:new Date(r.endAt).toISOString(),timezone:r.tz||tz,quality:r.quality||null,note:r.note||null,version:((cm.get(r.id)||{}).version||0)+1,updated_at:r.updatedAt,deleted_at:r.deleted?r.updatedAt:null}));
    pushed+=await chunkUp(K[k].tbl,up)}
-  {const {data,error}=await sb.from('diary_entries').select('*').eq('user_id',uid);if(error)throw error;const cm=new Map(data.map(x=>[x.id,x]));
+  {const {data,error}=await fetchAll('diary_entries',uid);if(error)throw error;const cm=new Map(data.map(x=>[x.id,x]));
    for(const c of data){const i=diary.findIndex(x=>x.id===c.id),n={id:c.id,date:c.entry_date,mood:c.mood||'',text:c.note,updatedAt:c.updated_at,deleted:!!c.deleted_at};if(i<0){if(!n.deleted){diary.push(n);pulled++}}else if(ts(c.updated_at)>ts(diary[i].updatedAt)){diary[i]=n;pulled++}}
    const up=diary.filter(d=>cm.has(d.id)?ts(d.updatedAt)>ts(cm.get(d.id).updated_at):!d.deleted).map(d=>({id:d.id,user_id:uid,entry_date:d.date,mood:d.mood||null,note:d.text,updated_at:d.updatedAt,deleted_at:d.deleted?d.updatedAt:null}));pushed+=await chunkUp('diary_entries',up);saveDiary()}
   {const {data,error}=await sb.from('user_settings').select('*').eq('user_id',uid).maybeSingle();if(error)throw error;
    if(data&&ts(data.updated_at)>ts(S.upd)){S={...S,goal:data.sleep_goal_minutes,theme:data.theme,tf:data.time_format,ws:data.week_starts_on,upd:data.updated_at};saveS(false);pulled++}
    else{const {error:e2}=await sb.from('user_settings').upsert({user_id:uid,sleep_goal_minutes:Math.min(960,Math.max(60,S.goal)),theme:S.theme,time_format:S.tf,week_starts_on:S.ws,timezone:tz,updated_at:S.upd||new Date().toISOString()},{onConflict:'user_id'});if(e2)throw e2;pushed++}}
   try{let id=localStorage.getItem('somniaDeviceId');if(!UU.test(id||'')){id=uuid();localStorage.setItem('somniaDeviceId',id)}await sb.from('sync_devices').upsert({id,user_id:uid,device_label:String(navigator.platform||'browser').slice(0,60),last_sync_at:new Date().toISOString()},{onConflict:'id'})}catch(e){}
-  render();setSync('Synced '+new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}),'ok');acct(`Sync complete: ${pulled} change${pulled===1?'':'s'} received, ${pushed} sent.`,'ok')
+  render();setSync('Synced '+new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}),'ok');acct(`Sync complete: ${pulled} change${pulled===1?'':'s'} received, ${pushed} sent.`+(rejected?` ${rejected} belong to another account and were not uploaded.`:''),rejected?'bad':'ok')
  }catch(e){setSync('Sync failed · saved on device','err');acct('Sync failed: '+fe(e)+' Your data is safe on this device.','bad')}finally{busy=false}}
 /* ---------- events (wired first so navigation always works) ---------- */
 document.addEventListener('click',e=>{const t=e.target.closest('[data-view],[data-act]');if(!t)return;
@@ -337,7 +363,8 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-view],[dat
   case 'dedit':{const d=diary.find(x=>x.id===id);if(d){dEdit=id;dForm(d);go('diary');window.scrollTo(0,0)}break}
   case 'ddel':dDel(id);break;
   case 'signup':auth('up');break;case 'otp':auth('otp');break;case 'sync':sync();break;
-  case 'signout':if(sb)sb.auth.signOut().then(({error})=>{if(error)acct(fe(error),'bad');else{user=null;acct('Signed out. Records remain on this device.','ok');rAcct();baseSync()}});break;
+  case 'signout':if(!sb)switchTo(null);else sb.auth.signOut({scope:'local'}).then(({error})=>{if(error)acct(fe(error),'bad');else switchTo(null)});break;
+  case 'claim':claimLegacy();break;
   case 'csv':expCSV();break;case 'backup':expJSON();break;case 'import':doImport();break;case 'clear':clearAll();break}
  }catch(x){console.error(x);toast('Error: '+x.message)}});
 document.addEventListener('input',e=>{const m=/^(sleep|nap)-[se]$/.exec(e.target.id);if(m)updDur(m[1])});
@@ -347,16 +374,16 @@ document.addEventListener('change',e=>{const i=e.target.id,v=e.target.value;
 $('a-form').addEventListener('submit',async e=>{e.preventDefault();if(!sb)return acct(cloudMsg||'Cloud login is not configured.','bad');const em=$('a-email').value.trim(),pw=$('a-pw').value;if(!/^\S+@\S+\.\S+$/.test(em)||!pw)return acct('Enter your email and password.','bad');
  try{acct('Signing in…');const {error}=await sb.auth.signInWithPassword({email:em,password:pw});if(error)throw error;$('a-pw').value='';acct('Signed in. Tap Sync now to merge cloud and device records.','ok')}catch(x){acct(fe(x),'bad')}});
 window.addEventListener('hashchange',()=>show(location.hash.slice(1)));
-window.addEventListener('online',baseSync);window.addEventListener('offline',baseSync);
+window.addEventListener('online',()=>{baseSync();if(user)sync()});window.addEventListener('offline',baseSync);
 if(matchMedia)matchMedia('(prefers-color-scheme: light)').addEventListener&&matchMedia('(prefers-color-scheme: light)').addEventListener('change',theme);
 window.addEventListener('error',e=>console.error('SOMNIA error:',e.message));
 /* ---------- boot ---------- */
 (async()=>{
- $('v-sleep').innerHTML=trkHTML('sleep');$('v-nap').innerHTML=trkHTML('nap');loadS();loadDiary();theme();
- try{if(!('indexedDB' in window))throw new Error('IndexedDB unavailable');db=await openDB();recs=(await allR()).map(norm)}
+ $('v-sleep').innerHTML=trkHTML('sleep');$('v-nap').innerHTML=trkHTML('nap');await initCloud();if(UID){DBN='somnia-u-'+UID;loadS();loadDiary()}theme();
+ if(UID)try{if(!('indexedDB' in window))throw new Error('IndexedDB unavailable');db=await openDB();recs=(await allR()).map(norm)}
  catch(e){db=null;const b=$('banner');b.textContent='Local storage is unavailable ('+e.message+'). Records will NOT persist after closing this tab — export a backup often.';b.classList.remove('hidden')}
  try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
- ['sleep','nap'].forEach(k=>fillForm(k,null));dForm(null);initCloud();baseSync();show(location.hash.slice(1)||'dashboard');
+ ['sleep','nap'].forEach(k=>fillForm(k,null));dForm(null);rAcct();baseSync();show(location.hash.slice(1)||'dashboard');plan();if(user&&navigator.onLine)sync();
  if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('./sw.js').catch(()=>{})
 })();
 })();
