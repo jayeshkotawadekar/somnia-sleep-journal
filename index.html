@@ -53,6 +53,24 @@ dialog{border:1px solid var(--line);border-radius:20px;background:var(--panel);c
 .foot{text-align:center;color:var(--muted);font-size:11px;margin-top:22px}
 @media(max-width:560px){.fields{grid-template-columns:1fr}.day{min-height:52px}.status{max-width:140px;font-size:11px}.bt{font-size:24px}.listrow{flex-direction:column;align-items:stretch}.acts{justify-content:flex-end}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.premium-nav.locked{border-style:dashed;color:var(--warn)}
+.premium-nav.unlocked{border-color:var(--good);color:var(--good)}
+.plan-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.plan-actions .btn{flex:1;min-width:150px}
+.plan-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.plan-card{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:14px}
+.plan-card.featured{border-color:var(--accent)}
+.plan-card h3{margin:0 0 8px;font-size:16px}
+.plan-card ul{padding-left:18px;margin:8px 0;font-size:13px}
+.plan-card li{margin:5px 0}
+.locked-panel{border:1px dashed var(--warn);background:var(--panel);border-radius:18px;padding:18px;margin-top:12px}
+.metric-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:9px;margin-top:12px}
+dialog{max-width:min(92vw,680px);width:100%;border:1px solid var(--line);border-radius:18px;background:var(--panel);color:var(--text);padding:18px;box-shadow:var(--shadow)}
+dialog::backdrop{background:#050816bb}
+.dialog-actions{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:14px}
+@media(max-width:520px){.plan-grid{grid-template-columns:1fr}.plan-actions .btn{min-width:100%}}
+
 </style>
 </head>
 <body>
@@ -63,7 +81,7 @@ dialog{border:1px solid var(--line);border-radius:20px;background:var(--panel);c
 </header>
 <div class="notice bad hidden" id="banner"></div>
 <nav id="nav" aria-label="Main navigation">
- <button type="button" data-view="dashboard">Dashboard</button><button type="button" data-view="sleep">Sleep</button><button type="button" data-view="calendar">Calendar</button><button type="button" data-view="insights">Insights</button><button type="button" data-view="diary">Diary</button><button type="button" data-view="nap">Naps</button><button type="button" data-view="account">Account</button><button type="button" data-view="settings">Settings</button>
+ <button type="button" data-view="dashboard">Dashboard</button><button type="button" data-view="sleep">Sleep</button><button type="button" data-view="calendar">Calendar</button><button type="button" data-view="insights">Insights</button><button type="button" data-view="diary">Diary</button><button type="button" data-view="nap">Naps</button><button type="button" data-view="account">Account</button><button type="button" data-view="settings">Settings</button><button type="button" data-view="consistency" class="premium-nav" data-premium-label="Sleep Consistency">🔒 Sleep Consistency</button><button type="button" data-view="debt" class="premium-nav" data-premium-label="Sleep Debt">🔒 Sleep Debt</button><button type="button" data-view="reports" class="premium-nav" data-premium-label="Advanced Reports">🔒 Advanced Reports</button><button type="button" data-view="trends" class="premium-nav" data-premium-label="Sleep Trends">🔒 Sleep Trends</button>
 </nav>
 <noscript><div class="notice bad">SOMNIA needs JavaScript to run.</div></noscript>
 <main>
@@ -109,11 +127,16 @@ dialog{border:1px solid var(--line);border-radius:20px;background:var(--panel);c
   <div class="notice" id="acct-msg">Checking…</div>
   <div id="acct-out"><form id="a-form" novalidate><div class="fields"><div class="field full"><label for="a-email">Email</label><input id="a-email" type="email" autocomplete="email" inputmode="email" placeholder="you@example.com"></div>
    <div class="field full"><label for="a-pw">Password</label><input id="a-pw" type="password" autocomplete="current-password" placeholder="At least 6 characters"></div></div>
-   <div class="row"><button type="submit" class="btn primary">Sign in</button><button type="button" class="btn" data-act="signup">Create account</button><button type="button" class="btn" data-act="otp">Email me a magic link</button></div></form></div>
-  <div id="acct-in" class="hidden"><div id="legacy" class="notice hidden"><p id="legacy-info"></p><button type="button" class="btn" data-act="claim">Copy to this account</button></div><div class="list"><div class="listrow"><span>Signed in as</span><b id="a-user"></b></div><div class="listrow"><span>Plan</span><b id="a-plan">—</b></div></div>
+   <div class="row"><button type="submit" class="btn primary">Sign in</button><button type="button" class="btn" data-act="signup">Create account</button><button type="button" class="btn" data-act="forgot">Forgot Password</button></div></form></div>
+  <div id="acct-in" class="hidden"><div id="legacy" class="notice hidden"><p id="legacy-info"></p><button type="button" class="btn" data-act="claim">Copy to this account</button></div><div class="list"><div class="listrow"><span>Signed in as</span><b id="a-user"></b></div><div class="listrow"><span>Current plan</span><b id="a-plan">—</b></div></div>
+   <div class="plan-actions"><button type="button" class="btn primary" data-act="upgrade">Upgrade to Premium</button><button type="button" class="btn" data-act="plans">Know Your Plans</button></div>
    <div class="row"><button type="button" class="btn primary" data-act="sync">Sync now</button><button type="button" class="btn danger" data-act="signout">Sign out</button></div></div>
  </section>
 </section>
+<section id="v-consistency" class="view hidden"><section class="panel"><h2>Sleep Consistency</h2><div class="sub">Premium · Rule-based analysis of your recorded sleep and wake times over the last 30 days.</div><div id="premium-consistency"></div></section></section>
+<section id="v-debt" class="view hidden"><section class="panel"><h2>Sleep Debt</h2><div class="sub">Premium · Estimated shortfall against your personal nightly sleep goal. Only recorded nights are included.</div><div id="premium-debt"></div></section></section>
+<section id="v-reports" class="view hidden"><section class="panel"><h2>Advanced Reports</h2><div class="sub">Premium · Detailed summaries based on your saved records.</div><div id="premium-reports"></div></section></section>
+<section id="v-trends" class="view hidden"><section class="panel"><h2>Sleep Trends</h2><div class="sub">Premium · Weekly duration and recorded sleep-quality patterns.</div><div id="premium-trends"></div></section></section>
 <section id="v-settings" class="view hidden">
  <section class="panel"><h2>Preferences</h2>
   <div class="fields"><div class="field"><label for="set-goal">Nightly sleep goal (hours)</label><input id="set-goal" type="number" min="1" max="16" step="0.5" inputmode="decimal"></div>
@@ -127,6 +150,18 @@ dialog{border:1px solid var(--line);border-radius:20px;background:var(--panel);c
   <div class="notice">Imports are validated and previewed before anything changes. Records sync only when you sign in and tap Sync now.</div></section>
  <section class="panel"><h2>Danger zone</h2><div class="sub">Removes all records and diary notes from this device. A backup downloads first.</div><div class="row"><button type="button" class="btn danger" data-act="clear">Clear local data</button></div></section>
 </section>
+<dialog id="plansDlg"><div class="head"><h2>Know Your Plans</h2><button type="button" class="ib" data-act="close-plans" aria-label="Close">×</button></div>
+ <div class="sub">Choose the level of sleep analysis that suits you. Premium billing is monthly through Gumroad.</div>
+ <div class="plan-grid">
+  <div class="plan-card"><h3>Basic · Free</h3><b>₹0</b><ul><li>Sleep and nap tracking</li><li>Calendar and sleep diary</li><li>Sleep goal and basic weekly insights</li><li>Offline use and cloud sync</li><li>CSV and JSON backup</li></ul><p class="sub">Unlimited sleep-record entries.</p></div>
+  <div class="plan-card featured"><h3>Premium</h3><b>Monthly subscription</b><ul><li>Everything in Basic</li><li>Sleep consistency analysis</li><li>Sleep debt estimates</li><li>Advanced reports</li><li>Sleep trends and quality patterns</li><li>Rule-based recommendations</li></ul><p class="sub">Price shown at Gumroad checkout.</p></div>
+ </div>
+ <p class="notice">Premium calculations use your recorded data and fixed rules. SOMNIA does not use AI features.</p>
+ <div class="dialog-actions"><button type="button" class="btn" data-act="close-plans">Close</button><button type="button" class="btn primary" data-act="upgrade">Upgrade to Premium</button></div></dialog>
+<dialog id="pwDlg"><form id="pw-form"><h2>Set a new password</h2><p class="sub">Choose a new password for your SOMNIA account.</p>
+ <div class="field"><label for="pw-new">New password</label><input id="pw-new" type="password" minlength="8" autocomplete="new-password" required placeholder="At least 8 characters"></div>
+ <div class="field" style="margin-top:10px"><label for="pw-confirm">Confirm new password</label><input id="pw-confirm" type="password" minlength="8" autocomplete="new-password" required placeholder="Enter it again"></div>
+ <div id="pw-msg" class="notice" role="status"></div><div class="dialog-actions"><button type="submit" class="btn primary">Update password</button></div></form></dialog>
 </main>
 <div class="foot">SOMNIA — Your Personal Sleep Journal · Your data, your rhythm.</div>
 </div>
@@ -139,7 +174,7 @@ dialog{border:1px solid var(--line);border-radius:20px;background:var(--panel);c
 /* ---------- helpers ---------- */
 const $=i=>document.getElementById(i),LDB='somnia-local-v1',ST='records';
 const K={sleep:{max:1440,tbl:'sleep_entries'},nap:{max:360,tbl:'nap_entries'}};
-const V=['dashboard','sleep','calendar','insights','diary','nap','account','settings'];
+const V=['dashboard','sleep','calendar','insights','diary','nap','account','settings','consistency','debt','reports','trends'];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const p2=n=>String(n).padStart(2,'0'),ts=x=>Date.parse(x)||0;
 const iso=d=>`${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}`;
@@ -158,7 +193,7 @@ const stat=(n,l)=>`<div class="stat"><div class="num">${n}</div><div class="lbl"
 let toastT;const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),3200)};
 const ask=(title,msg,ok='Delete',danger=true)=>new Promise(res=>{const d=$('dlg');if(!d.showModal)return res(confirm(title+'\n\n'+msg));let r=false;$('dlg-t').textContent=title;$('dlg-m').textContent=msg;const b=$('dlg-ok');b.textContent=ok;b.className='btn '+(danger?'danger':'primary');b.onclick=()=>{r=true;d.close()};$('dlg-no').onclick=()=>d.close();d.onclose=()=>res(r);d.showModal()});
 /* ---------- state ---------- */
-let UID=null,DBN='',db=null,recs=[],diary=[],S={goal:480,theme:'dark',tf:'24h',ws:1,upd:null},sb=null,user=null,busy=false,cloudMsg='',
+let UID=null,DBN='',db=null,recs=[],diary=[],S={goal:480,theme:'dark',tf:'24h',ws:1,upd:null},sb=null,user=null,busy=false,cloudMsg='',isPremium=false,planData=null,recoveryMode=false,
  view='dashboard',cur=new Date(),sel=iso(today()),edit={sleep:null,nap:null},dEdit=null,insN=7;cur.setDate(1);
 /* ---------- settings & diary (localStorage) ---------- */
 function loadS(){try{const s=JSON.parse(localStorage.getItem('somniaSettings:'+UID)||'null');if(s)S={...S,...s}}catch(e){}}
@@ -185,8 +220,32 @@ function go(v){if(location.hash==='#'+v)show(v);else location.hash=v}
 function show(v){if(!V.includes(v))v='dashboard';if(!UID)v='account';view=v;document.querySelectorAll('.view').forEach(s=>s.classList.toggle('hidden',s.id!=='v-'+v));
  document.querySelectorAll('#nav button').forEach(b=>{const on=b.dataset.view===v;b.classList.toggle('active',on);on?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');if(on&&b.scrollIntoView)b.scrollIntoView({inline:'center',block:'nearest'})});
  if(v==='settings')fillSettings();window.scrollTo(0,0);render()}
-const R={dashboard:rDash,sleep:()=>rTrk('sleep'),nap:()=>rTrk('nap'),calendar:rCal,insights:rIns,diary:rDiary,account:rAcct,settings:fillSettings};
+const R={dashboard:rDash,sleep:()=>rTrk('sleep'),nap:()=>rTrk('nap'),calendar:rCal,insights:rIns,diary:rDiary,account:rAcct,settings:fillSettings,consistency:()=>rPremium('consistency'),debt:()=>rPremium('debt'),reports:()=>rPremium('reports'),trends:()=>rPremium('trends')};
 function render(){try{R[view]()}catch(e){console.error(e);toast('Display error: '+e.message)}}
+/* ---------- Premium rule-based features ---------- */
+function premiumGate(name){return `<div class="locked-panel"><h2>🔒 ${name} is a Premium feature</h2><p class="sub">Upgrade your SOMNIA plan to unlock this analysis. Your Basic sleep records remain available.</p><div class="row"><button type="button" class="btn primary" data-act="upgrade">Upgrade to Premium</button><button type="button" class="btn" data-act="plans">Know Your Plans</button></div></div>`}
+function rPremium(key){const target=$('premium-'+key);if(!target)return;const names={consistency:'Sleep Consistency',debt:'Sleep Debt',reports:'Advanced Reports',trends:'Sleep Trends'};
+ if(!isPremium){target.innerHTML=premiumGate(names[key]);return}
+ const sl=live('sleep'),goal=S.goal,days=lastN(30),map=dmap('sleep'),vals=days.map(d=>map[d]).filter(x=>x>0);
+ if(key==='consistency'){
+  const rows=sl.filter(r=>days.includes(dayOf(r))).sort((a,b)=>ts(a.startAt)-ts(b.startAt));
+  const bed=rows.map(r=>{let d=new Date(r.startAt),m=d.getHours()*60+d.getMinutes();return m<720?m+1440:m});
+  const wake=rows.map(r=>{let d=new Date(r.endAt);return d.getHours()*60+d.getMinutes()});
+  const sd=a=>a.length>=3?Math.round(Math.sqrt(avgOf(a.map(x=>(x-avgOf(a))**2)))):null;
+  target.innerHTML=`<div class="metric-grid">${stat(rows.length+' nights','Recorded in last 30 days')}${stat(sd(bed)===null?'Need 3+':sd(bed)+' min','Bedtime variation')}${stat(sd(wake)===null?'Need 3+':sd(wake)+' min','Wake-time variation')}${stat(vals.length?fd(avgOf(vals)):'—','Average sleep')}</div><p class="notice">${rows.length<3?'Record at least three nights for consistency calculations.':sd(bed)<=30?'Your recorded bedtimes are highly consistent.':sd(bed)<=60?'Your recorded bedtimes are moderately consistent.':'Your recorded bedtimes vary considerably.'}</p>`;
+ }else if(key==='debt'){
+  const recent=lastN(7),entries=recent.map(d=>map[d]).filter(x=>x>0),short=entries.reduce((a,x)=>a+Math.max(0,goal-x),0),extra=entries.reduce((a,x)=>a+Math.max(0,x-goal),0);
+  target.innerHTML=`<div class="metric-grid">${stat(fd(short),'Estimated sleep shortfall')}${stat(entries.length+'/7','Nights recorded')}${stat(fd(extra),'Time above goal')}${stat(fd(goal),'Nightly goal')}</div><p class="notice">This estimate compares recorded nights only with your sleep goal. Missing nights are not assumed to be zero sleep.</p>`;
+ }else if(key==='reports'){
+  const make=n=>{const ds=lastN(n),a=ds.map(d=>map[d]).filter(x=>x>0);return {a,avg:avgOf(a),hit:a.length?Math.round(a.filter(x=>x>=goal).length/a.length*100):0,total:a.reduce((x,y)=>x+y,0)}};
+  const a=make(30),b=make(90);
+  target.innerHTML=`<h3>Last 30 days</h3><div class="metric-grid">${stat(a.a.length+' nights','Recorded')}${stat(a.a.length?fd(a.avg):'—','Average sleep')}${stat(a.a.length?a.hit+'%':'—','Goal achievement')}${stat(fd(a.total),'Total sleep')}</div><h3>Last 90 days</h3><div class="metric-grid">${stat(b.a.length+' nights','Recorded')}${stat(b.a.length?fd(b.avg):'—','Average sleep')}${stat(b.a.length?b.hit+'%':'—','Goal achievement')}${stat(fd(b.total),'Total sleep')}</div><p class="notice">Reports are calculated from available sleep records only.</p>`;
+ }else if(key==='trends'){
+  const weeks=[];for(let i=0;i<4;i++){const ds=lastN(7,i*7),a=ds.map(d=>map[d]).filter(x=>x>0);weeks.push({label:`${i===0?'Current':i===1?'Previous':i+' weeks ago'}`,avg:avgOf(a),count:a.length})}
+  const qualities={Excellent:0,Good:0,Average:0,Poor:0};sl.filter(r=>days.includes(dayOf(r))).forEach(r=>{if(qualities[r.quality]!==undefined)qualities[r.quality]++});
+  target.innerHTML=`<h3>Weekly average sleep</h3><div class="list">${weeks.map(w=>`<div class="listrow"><span>${w.label}</span><b>${w.count?fd(w.avg)+' · '+w.count+' nights':'No records'}</b></div>`).join('')}</div><h3>Sleep quality · last 30 days</h3><div class="list">${Object.entries(qualities).map(([q,n])=>`<div class="listrow"><span>${q}</span><b>${n}</b></div>`).join('')}</div><p class="notice">Trends reflect only the records and quality ratings you have entered.</p>`;
+ }
+}
 /* ---------- charts ---------- */
 function chart(days,m){const g=S.goal,mx=Math.max(g*1.2,...days.map(d=>m[d]||0)),long=days.length>10;
  return `<div class="chart" style="--g:${(g/mx*100).toFixed(1)}%"><div class="plots"><div class="goal"></div>`+days.map((d,i)=>{const v=m[d]||0;return `<div class="col" title="${d}: ${fd(v)}"><div class="bar${v>=g?' ok':''}" style="height:${v?Math.max(v/mx*100,2):0}%;animation-delay:${i*18}ms">${!long&&v?`<i>${(v/60).toFixed(1)}</i>`:''}</div></div>`}).join('')+`</div><div class="lbls">`+days.map((d,i)=>`<span>${long?(i%5===0?+d.slice(8):''):new Date(d+'T00:00').toLocaleDateString(undefined,{weekday:'narrow'})}</span>`).join('')+`</div></div>`}
@@ -284,9 +343,13 @@ const fe=e=>{const m=(e&&e.message)||String(e);if(/Invalid login/i.test(m))retur
 function acct(m,c=''){const e=$('acct-msg');e.textContent=m;e.className='notice '+c}
 function rAcct(){$('acct-out').classList.toggle('hidden',!!UID);$('acct-in').classList.toggle('hidden',!UID);if(UID)$('a-user').textContent=(user&&user.email)||'Offline account';rLegacy();
  if(!sb)acct(cloudMsg||'Cloud is not configured.','bad');else if(!user&&!$('acct-msg').classList.contains('bad')&&!$('acct-msg').classList.contains('ok'))acct('Not signed in. Sign in to open your journal.')}
-async function plan(){if(!sb||!user)return;try{const {data,error}=await sb.from('entitlements').select('plan,status,valid_until').eq('user_id',user.id).maybeSingle();if(error)throw error;
- const pr=data&&['premium','lifetime'].includes(data.plan)&&['active','grace'].includes(data.status)&&(!data.valid_until||ts(data.valid_until)>Date.now());
- $('a-plan').textContent=pr?'Premium'+(data.valid_until?' until '+new Date(data.valid_until).toLocaleDateString():''):'Basic (free)'}catch(e){$('a-plan').textContent='Could not check'}}
+function updatePremiumNav(){document.querySelectorAll('.premium-nav').forEach(b=>{const label=b.dataset.premiumLabel||b.dataset.view;b.textContent=(isPremium?'✓ ':'🔒 ')+label;b.classList.toggle('locked',!isPremium);b.classList.toggle('unlocked',isPremium);b.setAttribute('aria-label',label+(isPremium?' (Premium unlocked)':' (Premium locked)'))})}
+async function plan(){isPremium=false;planData=null;updatePremiumNav();if(!sb||!user){$('a-plan').textContent='Basic (Free)';return}
+ try{const {data,error}=await sb.from('entitlements').select('plan,status,valid_until').eq('user_id',user.id).maybeSingle();if(error)throw error;planData=data||null;
+ isPremium=!!(data&&['premium','lifetime'].includes(data.plan)&&['active','grace'].includes(data.status)&&(!data.valid_until||ts(data.valid_until)>Date.now()));
+ $('a-plan').textContent=isPremium?'Premium'+(data.valid_until?' · valid until '+new Date(data.valid_until).toLocaleDateString():' · active'):'Basic (Free)';
+ updatePremiumNav();if(view==='consistency'||view==='debt'||view==='reports'||view==='trends')render()
+ }catch(e){$('a-plan').textContent='Could not check';isPremium=false;updatePremiumNav()}}
 const LAST='somniaLastUser',lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
 function switchTo(id){try{id?localStorage.setItem(LAST,id):localStorage.removeItem(LAST)}catch(e){}location.reload()}
 async function initCloud(){const c=window.SOMNIA_CONFIG||{},last=lsGet(LAST);
@@ -295,7 +358,7 @@ async function initCloud(){const c=window.SOMNIA_CONFIG||{},last=lsGet(LAST);
  let s=null,err=null;try{const x=await sb.auth.getSession();s=x.data.session;err=x.error}catch(e){err=e}
  user=(s&&s.user)||null;UID=user?user.id:(err||!navigator.onLine)?last:null;
  try{UID?localStorage.setItem(LAST,UID):localStorage.removeItem(LAST)}catch(e){}
- sb.auth.onAuthStateChange((ev,s)=>{const u=(s&&s.user)||null;if(ev==='SIGNED_OUT'){if(UID)switchTo(null);return}if(u){if(u.id!==UID)return switchTo(u.id);user=u;setTimeout(()=>{rAcct();plan()},0)}})}
+ sb.auth.onAuthStateChange((ev,s)=>{const u=(s&&s.user)||null;if(ev==='PASSWORD_RECOVERY'){recoveryMode=true;setTimeout(()=>{if($('pwDlg')&&!$('pwDlg').open)$('pwDlg').showModal()},0);return}if(ev==='SIGNED_OUT'){if(UID)switchTo(null);return}if(u){if(u.id!==UID)return switchTo(u.id);user=u;setTimeout(()=>{rAcct();plan()},0)}})}
 /* ---------- old shared data: copied only on request, never deleted ---------- */
 async function readLegacy(){const j=k=>{try{return JSON.parse(lsGet(k)||'null')}catch(e){return null}};
  const rows=await new Promise(ok=>{const q=indexedDB.open(LDB,1);q.onupgradeneeded=()=>q.result.createObjectStore(ST,{keyPath:'id'});q.onerror=()=>ok([]);q.onsuccess=()=>{const d=q.result;try{const g=d.transaction(ST).objectStore(ST).getAll();g.onsuccess=()=>{ok(g.result);d.close()};g.onerror=()=>ok([])}catch(e){ok([])}}});
@@ -342,6 +405,16 @@ async function sync(){if(!sb)return acct(cloudMsg||'Cloud sync is not configured
   try{let id=localStorage.getItem('somniaDeviceId');if(!UU.test(id||'')){id=uuid();localStorage.setItem('somniaDeviceId',id)}await sb.from('sync_devices').upsert({id,user_id:uid,device_label:String(navigator.platform||'browser').slice(0,60),last_sync_at:new Date().toISOString()},{onConflict:'id'})}catch(e){}
   render();setSync('Synced '+new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}),'ok');acct(`Sync complete: ${pulled} change${pulled===1?'':'s'} received, ${pushed} sent.`+(rejected?` ${rejected} belong to another account and were not uploaded.`:''),rejected?'bad':'ok')
  }catch(e){setSync('Sync failed · saved on device','err');acct('Sync failed: '+fe(e)+' Your data is safe on this device.','bad')}finally{busy=false}}
+/* ---------- account recovery and plan actions ---------- */
+async function forgotPassword(){if(!sb)return acct(cloudMsg||'Cloud login is not configured.','bad');const em=$('a-email').value.trim();if(!/^\S+@\S+\.\S+$/.test(em))return acct('Enter your account email first.','bad');
+ try{acct('Sending password reset email…');const redirectTo=location.origin+location.pathname;const {error}=await sb.auth.resetPasswordForEmail(em,{redirectTo});if(error)throw error;acct('If an account exists for this email, Supabase will send a password reset link. Open it in this same browser.','ok')}
+ catch(e){acct(fe(e),'bad')}}
+async function updateRecoveredPassword(e){e.preventDefault();const a=$('pw-new').value,b=$('pw-confirm').value;if(a.length<8)return $('pw-msg').textContent='Use at least 8 characters.';if(a!==b)return $('pw-msg').textContent='The passwords do not match.';try{$('pw-msg').textContent='Updating password…';const {error}=await sb.auth.updateUser({password:a});if(error)throw error;$('pw-msg').textContent='Password updated successfully. You can now sign in with your new password.';$('pw-new').value='';$('pw-confirm').value='';recoveryMode=false;setTimeout(()=>{$('pwDlg').close();acct('Password updated successfully.','ok')},1200)}catch(x){$('pw-msg').textContent=fe(x)}}
+function openPlans(){const d=$('plansDlg');if(d&&d.showModal)d.showModal();else toast('Plan comparison is not supported in this browser.')}
+function closePlans(){const d=$('plansDlg');if(d&&d.open)d.close()}
+function upgrade(){const url=(window.SOMNIA_CONFIG&&window.SOMNIA_CONFIG.gumroadMonthlyUrl)||'';if(!url){acct('Gumroad checkout link has not been configured yet. Your plan has not changed.','bad');return}
+ if(!/^https:\/\/([a-z0-9-]+\.)?gumroad\.com\//i.test(url)){acct('The configured Gumroad link is not valid.','bad');return}
+ window.open(url,'_blank','noopener,noreferrer')}
 /* ---------- events (wired first so navigation always works) ---------- */
 document.addEventListener('click',e=>{const t=e.target.closest('[data-view],[data-act]');if(!t)return;
  if(t.dataset.view){e.preventDefault();return go(t.dataset.view)}
@@ -362,7 +435,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-view],[dat
   case 'dclear':dEdit=null;dForm(null);render();break;
   case 'dedit':{const d=diary.find(x=>x.id===id);if(d){dEdit=id;dForm(d);go('diary');window.scrollTo(0,0)}break}
   case 'ddel':dDel(id);break;
-  case 'signup':auth('up');break;case 'otp':auth('otp');break;case 'sync':sync();break;
+  case 'signup':auth('up');break;case 'forgot':forgotPassword();break;case 'plans':openPlans();break;case 'close-plans':closePlans();break;case 'upgrade':closePlans();upgrade();break;case 'sync':sync();break;
   case 'signout':if(!sb)switchTo(null);else sb.auth.signOut({scope:'local'}).then(({error})=>{if(error)acct(fe(error),'bad');else switchTo(null)});break;
   case 'claim':claimLegacy();break;
   case 'csv':expCSV();break;case 'backup':expJSON();break;case 'import':doImport();break;case 'clear':clearAll();break}
@@ -371,6 +444,7 @@ document.addEventListener('input',e=>{const m=/^(sleep|nap)-[se]$/.exec(e.target
 document.addEventListener('change',e=>{const i=e.target.id,v=e.target.value;
  if(i==='set-goal'){const h=parseFloat(v);if(!(h>=1&&h<=16)){toast('Goal must be 1–16 hours');e.target.value=S.goal/60;return}S.goal=Math.round(h*60)}
  else if(i==='set-theme')S.theme=v;else if(i==='set-tf')S.tf=v;else if(i==='set-ws')S.ws=+v;else return;saveS();toast('Saved')});
+$('pw-form').addEventListener('submit',updateRecoveredPassword);
 $('a-form').addEventListener('submit',async e=>{e.preventDefault();if(!sb)return acct(cloudMsg||'Cloud login is not configured.','bad');const em=$('a-email').value.trim(),pw=$('a-pw').value;if(!/^\S+@\S+\.\S+$/.test(em)||!pw)return acct('Enter your email and password.','bad');
  try{acct('Signing in…');const {error}=await sb.auth.signInWithPassword({email:em,password:pw});if(error)throw error;$('a-pw').value='';acct('Signed in. Tap Sync now to merge cloud and device records.','ok')}catch(x){acct(fe(x),'bad')}});
 window.addEventListener('hashchange',()=>show(location.hash.slice(1)));
