@@ -139,7 +139,9 @@ dialog::backdrop{background:#050816bb}
 <section id="v-trends" class="view hidden"><section class="panel"><h2>Sleep Trends</h2><div class="sub">Premium · Weekly duration and recorded sleep-quality patterns.</div><div id="premium-trends"></div></section></section>
 <section id="v-settings" class="view hidden">
  <section class="panel"><h2>Preferences</h2>
-  <div class="fields"><div class="field"><label for="set-goal">Nightly sleep goal (hours)</label><input id="set-goal" type="number" min="1" max="16" step="0.5" inputmode="decimal"></div>
+  <div class="fields"><div class="field"><label for="set-goal">Nightly sleep goal (minimum hours)</label><input id="set-goal" type="number" min="1" max="16" step="0.5" inputmode="decimal"></div>
+   <div class="field"><label for="set-max-sleep">Maximum sleep duration (hours, optional)</label><input id="set-max-sleep" type="number" min="1" max="24" step="0.5" inputmode="decimal" placeholder="No maximum set"></div>
+   <div class="field"><label for="set-latest-bedtime">Latest acceptable bedtime (optional)</label><input id="set-latest-bedtime" type="time"></div>
    <div class="field"><label for="set-theme">Theme</label><select id="set-theme"><option value="dark">Dark</option><option value="light">Light</option><option value="system">System</option></select></div>
    <div class="field"><label for="set-tf">Time format</label><select id="set-tf"><option value="24h">24-hour</option><option value="12h">12-hour</option></select></div>
    <div class="field"><label for="set-ws">Week starts on</label><select id="set-ws"><option value="1">Monday</option><option value="0">Sunday</option></select></div></div></section>
@@ -193,7 +195,7 @@ const stat=(n,l)=>`<div class="stat"><div class="num">${n}</div><div class="lbl"
 let toastT;const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),3200)};
 const ask=(title,msg,ok='Delete',danger=true)=>new Promise(res=>{const d=$('dlg');if(!d.showModal)return res(confirm(title+'\n\n'+msg));let r=false;$('dlg-t').textContent=title;$('dlg-m').textContent=msg;const b=$('dlg-ok');b.textContent=ok;b.className='btn '+(danger?'danger':'primary');b.onclick=()=>{r=true;d.close()};$('dlg-no').onclick=()=>d.close();d.onclose=()=>res(r);d.showModal()});
 /* ---------- state ---------- */
-let UID=null,DBN='',db=null,recs=[],diary=[],S={goal:480,theme:'dark',tf:'24h',ws:1,upd:null},sb=null,user=null,busy=false,cloudMsg='',isPremium=false,planData=null,recoveryMode=false,
+let UID=null,DBN='',db=null,recs=[],diary=[],S={goal:480,maxSleepMinutes:null,latestBedtime:'',theme:'dark',tf:'24h',ws:1,upd:null},sb=null,user=null,busy=false,cloudMsg='',isPremium=false,planData=null,recoveryMode=false,
  view='dashboard',cur=new Date(),sel=iso(today()),edit={sleep:null,nap:null},dEdit=null,insN=7;cur.setDate(1);
 /* ---------- settings & diary (localStorage) ---------- */
 function loadS(){try{const s=JSON.parse(localStorage.getItem('somniaSettings:'+UID)||'null');if(s)S={...S,...s}}catch(e){}}
@@ -295,9 +297,13 @@ function rCal(){const y=cur.getFullYear(),mo=cur.getMonth(),sm=dmap('sleep'),nm=
  $('day-list').innerHTML=rs.length||ds.length?rs.map(r=>`<div class="sub" style="margin:0">${r.kind==='nap'?'Nap':'Sleep'}</div>`+recRow(r)).join('')+ds.map(diaryRow).join(''):'<div class="empty">Nothing recorded for this day.</div>'}
 /* ---------- insights ---------- */
 function rIns(){const sl=live('sleep'),has=sl.length>0;$('ins-empty').classList.toggle('hidden',has);$('ins-body').classList.toggle('hidden',!has);document.querySelectorAll('#seg button').forEach(b=>b.classList.toggle('on',+b.dataset.n===insN));if(!has)return;
- const m=dmap('sleep'),g=S.goal,days=lastN(insN),v=days.map(d=>m[d]).filter(Boolean),bt=sl.filter(r=>days.includes(dayOf(r))).map(r=>{const d=new Date(r.startAt);const x=d.getHours()*60+d.getMinutes();return x<720?x+1440:x});
+ const m=dmap('sleep'),g=S.goal,days=lastN(insN),v=days.map(d=>m[d]).filter(Boolean),periodRows=sl.filter(r=>days.includes(dayOf(r))),bt=periodRows.map(r=>{const d=new Date(r.startAt);const x=d.getHours()*60+d.getMinutes();return x<720?x+1440:x});
+ const perDay={};periodRows.forEach(r=>{const d=dayOf(r);if(!perDay[d])perDay[d]={minutes:0,bed:null};perDay[d].minutes+=mins(r);const x=new Date(r.startAt),raw=x.getHours()*60+x.getMinutes(),norm=raw<720?raw+1440:raw;if(perDay[d].bed===null||norm<perDay[d].bed)perDay[d].bed=norm});
+ const recordedDays=Object.values(perDay),maxBreaches=S.maxSleepMinutes?recordedDays.filter(x=>x.minutes>S.maxSleepMinutes).length:null;
+ const latest=S.latestBedtime?(()=>{const [h,mn]=S.latestBedtime.split(':').map(Number),x=h*60+mn;return x<720?x+1440:x})():null;
+ const lateNights=latest===null?null:recordedDays.filter(x=>x.bed>latest).length;
  let c='—',cn='Needs 3+ nights';if(bt.length>=3){const mu=avgOf(bt),sd=Math.sqrt(avgOf(bt.map(x=>(x-mu)**2)));c='±'+Math.round(sd)+'m';cn=sd<=30?'Bedtime very consistent':sd<=60?'Bedtime fairly consistent':'Bedtime irregular'}
- $('ins-stats').innerHTML=stat(v.length?fd(avgOf(v)):'—','Average / night')+stat(fd(v.reduce((a,b)=>a+b,0)),'Total sleep')+stat(c,cn)+stat(v.length?Math.round(v.filter(x=>x>=g).length/v.length*100)+'%':'—','Goal achieved')+stat(v.length?fd(Math.max(...v)):'—','Longest night')+stat(`${v.length}/${insN}`,'Days recorded');
+ $('ins-stats').innerHTML=stat(v.length?fd(avgOf(v)):'—','Average / night')+stat(fd(v.reduce((a,b)=>a+b,0)),'Total sleep')+stat(c,cn)+stat(v.length?Math.round(v.filter(x=>x>=g).length/v.length*100)+'%':'—','Goal achieved')+stat(v.length?fd(Math.max(...v)):'—','Longest night')+stat(`${v.length}/${insN}`,'Days recorded')+stat(maxBreaches===null?'Not set':`${maxBreaches}/${recordedDays.length}`,'Maximum sleep exceeded')+stat(lateNights===null?'Not set':`${lateNights}/${recordedDays.length}`,'Bedtime limit missed');
  $('ins-ct').textContent=insN===7?'Last 7 days':'Last 30 days';$('ins-chart').innerHTML=v.length?chart(days,m):'<div class="empty">No sleep recorded in this period.</div>';
  const wk=[];for(let i=0;i<4;i++){const d=lastN(7,7*i),x=d.map(q=>m[q]).filter(Boolean);wk.push(`<div class="listrow"><span>${esc(fdt(d[0]+'T00:00'))} – ${esc(fdt(d[6]+'T00:00'))}</span><span>${x.length?`<b>${fd(avgOf(x))}</b> avg · ${x.length} night${x.length>1?'s':''} · ${Math.round(x.filter(q=>q>=g).length/x.length*100)}% at goal`:'<span class="muted">No data</span>'}</span></div>`)}
  $('ins-weeks').innerHTML=wk.join('');const mo=[];for(let i=0;i<6;i++){const d=new Date(today().getFullYear(),today().getMonth()-i,1),pre=iso(d).slice(0,7),x=Object.keys(m).filter(q=>q.startsWith(pre)).map(q=>m[q]);mo.push(`<div class="listrow"><span>${d.toLocaleDateString(undefined,{month:'long',year:'numeric'})}</span><span>${x.length?`<b>${fd(avgOf(x))}</b> avg · ${x.length} night${x.length>1?'s':''} · ${fd(x.reduce((a,b)=>a+b,0))} total`:'<span class="muted">No data</span>'}</span></div>`)}
@@ -311,7 +317,7 @@ function dSave(){const date=$('d-date').value,text=$('d-text').value.trim();if(!
  const prev=diary.slice();old?diary[diary.indexOf(old)]=n:diary.push(n);if(!saveDiary()){diary=prev;return}dEdit=null;dForm(null);render();toast('Diary saved')}
 async function dDel(id){const d=diary.find(x=>x.id===id);if(!d||!await ask('Delete this diary entry?','This cannot be undone.'))return;const prev=diary.slice();diary[diary.indexOf(d)]={...d,deleted:true,updatedAt:new Date().toISOString()};if(!saveDiary()){diary=prev;return}if(dEdit===id){dEdit=null;dForm(null)}render();toast('Deleted')}
 /* ---------- settings, export, import ---------- */
-function fillSettings(){$('set-goal').value=S.goal/60;$('set-theme').value=S.theme;$('set-tf').value=S.tf;$('set-ws').value=S.ws;$('data-info').textContent=`${live('sleep').length} sleep records · ${live('nap').length} naps · ${diary.filter(d=>!d.deleted).length} diary entries on this device${db?'':' (storage unavailable — not persisted!)'}`}
+function fillSettings(){$('set-goal').value=S.goal/60;$('set-max-sleep').value=S.maxSleepMinutes?S.maxSleepMinutes/60:'';$('set-latest-bedtime').value=S.latestBedtime||'';$('set-theme').value=S.theme;$('set-tf').value=S.tf;$('set-ws').value=S.ws;$('data-info').textContent=`${live('sleep').length} sleep records · ${live('nap').length} naps · ${diary.filter(d=>!d.deleted).length} diary entries on this device${db?'':' (storage unavailable — not persisted!)'}`}
 function dl(name,text,type){const u=URL.createObjectURL(new Blob([text],{type}));const a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}
 const csvc=v=>{v=String(v??'');if(/^[=+\-@\t\r]/.test(v))v="'"+v;return /[",\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
 function expCSV(){const l=recs.filter(r=>!r.deleted&&mins(r)>0).sort((a,b)=>ts(a.startAt)-ts(b.startAt));if(!l.length)return toast('Nothing to export yet');
@@ -334,7 +340,7 @@ async function doImport(){const f=$('imp').files[0];if(!f)return toast('Choose a
  if(!await ask('Import data?',`New records: ${add.length}\nNewer versions of existing: ${upd.length}\nAlready up to date: ${keep}\nDiary entries: ${dAdd.length}\nInvalid rows skipped: ${bad}${set?'\nSettings in file will be restored.':''}`,'Import',false))return;
  try{for(const r of [...add,...upd]){await putR(r);setRec(r)}}catch(e){return toast('Import stopped: '+e.message)}
  if(dAdd.length){diary.push(...dAdd);saveDiary()}
- if(set){const g=+set.goal;if(g>=60&&g<=960)S.goal=g;if(['dark','light','system'].includes(set.theme))S.theme=set.theme;if(['12h','24h'].includes(set.tf))S.tf=set.tf;if([0,1].includes(+set.ws))S.ws=+set.ws;saveS()}
+ if(set){const g=+set.goal;if(g>=60&&g<=960)S.goal=g;const mx=Number(set.maxSleepMinutes);if(set.maxSleepMinutes===null||set.maxSleepMinutes==='')S.maxSleepMinutes=null;else if(mx>=60&&mx<=1440)S.maxSleepMinutes=mx;if(typeof set.latestBedtime==='string'&&/^([01]\d|2[0-3]):[0-5]\d$/.test(set.latestBedtime))S.latestBedtime=set.latestBedtime;if(['dark','light','system'].includes(set.theme))S.theme=set.theme;if(['12h','24h'].includes(set.tf))S.tf=set.tf;if([0,1].includes(+set.ws))S.ws=+set.ws;saveS()}
  $('imp').value='';render();toast(`Imported ${add.length+upd.length} records, ${dAdd.length} diary entries`)}
 async function clearAll(){if(!await ask('Clear all local data?','All records and diary notes on this device will be removed. A backup file downloads first. Cloud data is not touched.','Clear everything'))return;
  try{expJSON();await clrR();recs=[];diary=[];saveDiary();edit={sleep:null,nap:null};['sleep','nap'].forEach(k=>fillForm(k,null));render();toast('Local data cleared')}catch(e){toast('Could not clear: '+e.message)}}
@@ -423,8 +429,8 @@ async function sync(){if(!sb)return acct(cloudMsg||'Cloud sync is not configured
    for(const c of data){const i=diary.findIndex(x=>x.id===c.id),n={id:c.id,date:c.entry_date,mood:c.mood||'',text:c.note,updatedAt:c.updated_at,deleted:!!c.deleted_at};if(i<0){if(!n.deleted){diary.push(n);pulled++}}else if(ts(c.updated_at)>ts(diary[i].updatedAt)){diary[i]=n;pulled++}}
    const up=diary.filter(d=>cm.has(d.id)?ts(d.updatedAt)>ts(cm.get(d.id).updated_at):!d.deleted).map(d=>({id:d.id,user_id:uid,entry_date:d.date,mood:d.mood||null,note:d.text,updated_at:d.updatedAt,deleted_at:d.deleted?d.updatedAt:null}));pushed+=await chunkUp('diary_entries',up);saveDiary()}
   {const {data,error}=await sb.from('user_settings').select('*').eq('user_id',uid).maybeSingle();if(error)throw error;
-   if(data&&ts(data.updated_at)>ts(S.upd)){S={...S,goal:data.sleep_goal_minutes,theme:data.theme,tf:data.time_format,ws:data.week_starts_on,upd:data.updated_at};saveS(false);pulled++}
-   else{const {error:e2}=await sb.from('user_settings').upsert({user_id:uid,sleep_goal_minutes:Math.min(960,Math.max(60,S.goal)),theme:S.theme,time_format:S.tf,week_starts_on:S.ws,timezone:tz,updated_at:S.upd||new Date().toISOString()},{onConflict:'user_id'});if(e2)throw e2;pushed++}}
+   if(data&&ts(data.updated_at)>ts(S.upd)){S={...S,goal:data.sleep_goal_minutes,maxSleepMinutes:data.max_sleep_minutes??S.maxSleepMinutes,latestBedtime:data.latest_bedtime||S.latestBedtime,theme:data.theme,tf:data.time_format,ws:data.week_starts_on,upd:data.updated_at};saveS(false);pulled++}
+   else{const {error:e2}=await sb.from('user_settings').upsert({user_id:uid,sleep_goal_minutes:Math.min(960,Math.max(60,S.goal)),max_sleep_minutes:S.maxSleepMinutes,latest_bedtime:S.latestBedtime||null,theme:S.theme,time_format:S.tf,week_starts_on:S.ws,timezone:tz,updated_at:S.upd||new Date().toISOString()},{onConflict:'user_id'});if(e2)throw e2;pushed++}}
   try{let id=localStorage.getItem('somniaDeviceId');if(!UU.test(id||'')){id=uuid();localStorage.setItem('somniaDeviceId',id)}await sb.from('sync_devices').upsert({id,user_id:uid,device_label:String(navigator.platform||'browser').slice(0,60),last_sync_at:new Date().toISOString()},{onConflict:'id'})}catch(e){}
   render();setSync('Synced '+new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}),'ok');acct(`Sync complete: ${pulled} change${pulled===1?'':'s'} received, ${pushed} sent.`+(rejected?` ${rejected} belong to another account and were not uploaded.`:''),rejected?'bad':'ok')
  }catch(e){setSync('Sync failed · saved on device','err');acct('Sync failed: '+fe(e)+' Your data is safe on this device.','bad')}finally{busy=false}}
@@ -466,6 +472,8 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-view],[dat
 document.addEventListener('input',e=>{const m=/^(sleep|nap)-[se]$/.exec(e.target.id);if(m)updDur(m[1])});
 document.addEventListener('change',e=>{const i=e.target.id,v=e.target.value;
  if(i==='set-goal'){const h=parseFloat(v);if(!(h>=1&&h<=16)){toast('Goal must be 1–16 hours');e.target.value=S.goal/60;return}S.goal=Math.round(h*60)}
+ else if(i==='set-max-sleep'){if(v===''){S.maxSleepMinutes=null}else{const h=parseFloat(v);if(!(h>=1&&h<=24)){toast('Maximum sleep must be 1–24 hours');e.target.value=S.maxSleepMinutes?S.maxSleepMinutes/60:'';return}S.maxSleepMinutes=Math.round(h*60)}}
+ else if(i==='set-latest-bedtime')S.latestBedtime=v;
  else if(i==='set-theme')S.theme=v;else if(i==='set-tf')S.tf=v;else if(i==='set-ws')S.ws=+v;else return;saveS();toast('Saved')});
 $('pw-form').addEventListener('submit',updateRecoveredPassword);
 $('a-form').addEventListener('submit',async e=>{e.preventDefault();if(!sb)return acct(cloudMsg||'Cloud login is not configured.','bad');const em=$('a-email').value.trim(),pw=$('a-pw').value;if(!/^\S+@\S+\.\S+$/.test(em)||!pw)return acct('Enter your email and password.','bad');
