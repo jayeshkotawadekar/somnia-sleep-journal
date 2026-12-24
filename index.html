@@ -352,13 +352,36 @@ async function plan(){isPremium=false;planData=null;updatePremiumNav();if(!sb||!
  }catch(e){$('a-plan').textContent='Could not check';isPremium=false;updatePremiumNav()}}
 const LAST='somniaLastUser',lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
 function switchTo(id){try{id?localStorage.setItem(LAST,id):localStorage.removeItem(LAST)}catch(e){}location.reload()}
-async function initCloud(){const c=window.SOMNIA_CONFIG||{},last=lsGet(LAST);
+async function initCloud(){
+ const c=window.SOMNIA_CONFIG||{},last=lsGet(LAST);
  if(!c.url||!c.anonKey||!window.supabase){cloudMsg='Cloud not available (offline?) · saved on device';UID=last;return}
  sb=window.supabase.createClient(c.url.replace(/\/rest\/v1\/?$/,''),c.anonKey);
- let s=null,err=null;try{const x=await sb.auth.getSession();s=x.data.session;err=x.error}catch(e){err=e}
- user=(s&&s.user)||null;UID=user?user.id:(err||!navigator.onLine)?last:null;
+ // Register the listener immediately. Supabase can emit PASSWORD_RECOVERY
+ // while it is processing the recovery link during getSession().
+ let cloudReady=false;
+ sb.auth.onAuthStateChange((ev,s)=>{
+  const u=(s&&s.user)||null;
+  if(ev==='PASSWORD_RECOVERY'){
+   recoveryMode=true;
+   setTimeout(()=>{const d=$('pwDlg');if(d&&!d.open)d.showModal()},0);
+   return;
+  }
+  if(!cloudReady)return;
+  if(ev==='SIGNED_OUT'){if(UID)switchTo(null);return}
+  if(u){
+   if(u.id!==UID)return switchTo(u.id);
+   user=u;
+   setTimeout(()=>{rAcct();plan()},0);
+  }
+ });
+ let session=null,err=null;
+ try{const x=await sb.auth.getSession();session=x.data.session;err=x.error}catch(e){err=e}
+ user=(session&&session.user)||null;
+ UID=user?user.id:(err||!navigator.onLine)?last:null;
  try{UID?localStorage.setItem(LAST,UID):localStorage.removeItem(LAST)}catch(e){}
- sb.auth.onAuthStateChange((ev,s)=>{const u=(s&&s.user)||null;if(ev==='PASSWORD_RECOVERY'){recoveryMode=true;setTimeout(()=>{if($('pwDlg')&&!$('pwDlg').open)$('pwDlg').showModal()},0);return}if(ev==='SIGNED_OUT'){if(UID)switchTo(null);return}if(u){if(u.id!==UID)return switchTo(u.id);user=u;setTimeout(()=>{rAcct();plan()},0)}})}
+ cloudReady=true;
+ if(recoveryMode){setTimeout(()=>{const d=$('pwDlg');if(d&&!d.open)d.showModal()},0)}
+}
 /* ---------- old shared data: copied only on request, never deleted ---------- */
 async function readLegacy(){const j=k=>{try{return JSON.parse(lsGet(k)||'null')}catch(e){return null}};
  const rows=await new Promise(ok=>{const q=indexedDB.open(LDB,1);q.onupgradeneeded=()=>q.result.createObjectStore(ST,{keyPath:'id'});q.onerror=()=>ok([]);q.onsuccess=()=>{const d=q.result;try{const g=d.transaction(ST).objectStore(ST).getAll();g.onsuccess=()=>{ok(g.result);d.close()};g.onerror=()=>ok([])}catch(e){ok([])}}});
