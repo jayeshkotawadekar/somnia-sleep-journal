@@ -130,6 +130,34 @@ dialog::backdrop{background:#050816bb}
    <div class="row"><button type="submit" class="btn primary">Sign in</button><button type="button" class="btn" data-act="signup">Create account</button><button type="button" class="btn" data-act="forgot">Forgot Password</button></div></form></div>
   <div id="acct-in" class="hidden"><div id="legacy" class="notice hidden"><p id="legacy-info"></p><button type="button" class="btn" data-act="claim">Copy to this account</button></div><div class="list"><div class="listrow"><span>Signed in as</span><b id="a-user"></b></div><div class="listrow"><span>Current plan</span><b id="a-plan">—</b></div></div>
    <div class="plan-actions"><button type="button" class="btn primary" data-act="upgrade">Upgrade to Premium</button><button type="button" class="btn" data-act="plans">Know Your Plans</button></div>
+   
+<div class="panel" style="margin-top:14px">
+  <h3>Already purchased Premium?</h3>
+  <p class="sub">Enter the license key from your SOMNIA Premium purchase email to activate your membership.</p>
+
+  <div class="field">
+    <label for="gumroad-license">Gumroad License Key</label>
+    <input
+      id="gumroad-license"
+      type="text"
+      placeholder="Paste your license key here"
+      autocomplete="off">
+  </div>
+
+  <div class="row">
+    <button
+      type="button"
+      class="btn primary"
+      data-act="verify-license">
+      Verify Membership
+    </button>
+  </div>
+
+  <div class="notice" id="license-msg" style="margin-top:10px">
+    Your membership will be checked securely.
+  </div>
+</div>
+
    <div class="row"><button type="button" class="btn primary" data-act="sync">Sync now</button><button type="button" class="btn danger" data-act="signout">Sign out</button></div></div>
  </section>
 </section>
@@ -444,6 +472,73 @@ function closePlans(){const d=$('plansDlg');if(d&&d.open)d.close()}
 function upgrade(){const url=(window.SOMNIA_CONFIG&&window.SOMNIA_CONFIG.gumroadMonthlyUrl)||'';if(!url){acct('Gumroad checkout link has not been configured yet. Your plan has not changed.','bad');return}
  if(!/^https:\/\/([a-z0-9-]+\.)?gumroad\.com\//i.test(url)){acct('The configured Gumroad link is not valid.','bad');return}
  window.open(url,'_blank','noopener,noreferrer')}
+
+/* ---------- Gumroad Premium license verification ---------- */
+async function verifyLicense() {
+  if (!sb || !user || !UID) {
+    acct('Please sign in to your SOMNIA account first.', 'bad');
+    return;
+  }
+
+  const input = $('gumroad-license');
+  const msg = $('license-msg');
+  const licenseKey = input.value.trim();
+
+  if (!licenseKey) {
+    msg.textContent = 'Please enter your Gumroad license key.';
+    msg.className = 'notice bad';
+    return;
+  }
+
+  if (licenseKey.length > 200) {
+    msg.textContent = 'The license key is invalid.';
+    msg.className = 'notice bad';
+    return;
+  }
+
+  try {
+    msg.textContent = 'Verifying your membership…';
+    msg.className = 'notice';
+
+    const { data, error } = await sb.functions.invoke(
+      'gumroad-license-verify',
+      {
+        body: { license_key: licenseKey }
+      }
+    );
+
+    if (error) throw error;
+
+    if (!data || !data.success) {
+      throw new Error(
+        (data && data.error) || 'Membership verification failed.'
+      );
+    }
+
+    await plan();
+
+    msg.textContent = data.message || 'Membership verified successfully.';
+    msg.className = 'notice ok';
+
+    input.value = '';
+
+    acct(
+      isPremium
+        ? 'SOMNIA Premium activated successfully!'
+        : 'License verified, but Premium access needs further checking.',
+      isPremium ? 'ok' : 'bad'
+    );
+
+  } catch (e) {
+    console.error('License verification:', e);
+
+    msg.textContent =
+      e.message || 'Unable to verify membership. Please try again.';
+
+    msg.className = 'notice bad';
+  }
+}
+
 /* ---------- events (wired first so navigation always works) ---------- */
 document.addEventListener('click',e=>{const t=e.target.closest('[data-view],[data-act]');if(!t)return;
  if(t.dataset.view){e.preventDefault();return go(t.dataset.view)}
@@ -464,7 +559,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-view],[dat
   case 'dclear':dEdit=null;dForm(null);render();break;
   case 'dedit':{const d=diary.find(x=>x.id===id);if(d){dEdit=id;dForm(d);go('diary');window.scrollTo(0,0)}break}
   case 'ddel':dDel(id);break;
-  case 'signup':auth('up');break;case 'forgot':forgotPassword();break;case 'plans':openPlans();break;case 'close-plans':closePlans();break;case 'upgrade':closePlans();upgrade();break;case 'sync':sync();break;
+  case 'signup':auth('up');break;case 'forgot':forgotPassword();break;case 'plans':openPlans();break;case 'close-plans':closePlans();break;case 'upgrade':closePlans();upgrade();break;case 'verify-license':verifyLicense();break;case 'sync':sync();break;
   case 'signout':if(!sb)switchTo(null);else sb.auth.signOut({scope:'local'}).then(({error})=>{if(error)acct(fe(error),'bad');else switchTo(null)});break;
   case 'claim':claimLegacy();break;
   case 'csv':expCSV();break;case 'backup':expJSON();break;case 'import':doImport();break;case 'clear':clearAll();break}
