@@ -501,7 +501,7 @@ async function verifyLicense() {
     msg.className = 'notice';
 
     const { data, error } = await sb.functions.invoke(
-      'gumroad-license-verify',
+      'gunroad-license-verify',
       {
         body: { license_key: licenseKey }
       }
