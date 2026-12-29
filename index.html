@@ -511,7 +511,7 @@ async function verifyLicense() {
 
     if (!data || !data.success) {
       throw new Error(
-        (data && data.error) || 'Membership verification failed.'
+        (data && data.message) || 'Membership verification failed.'
       );
     }
 
