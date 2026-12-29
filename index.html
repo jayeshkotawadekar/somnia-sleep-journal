@@ -379,7 +379,16 @@ function rAcct(){$('acct-out').classList.toggle('hidden',!!UID);$('acct-in').cla
  if(!sb)acct(cloudMsg||'Cloud is not configured.','bad');else if(!user&&!$('acct-msg').classList.contains('bad')&&!$('acct-msg').classList.contains('ok'))acct('Not signed in. Sign in to open your journal.')}
 function updatePremiumNav(){document.querySelectorAll('.premium-nav').forEach(b=>{const label=b.dataset.premiumLabel||b.dataset.view;b.textContent=(isPremium?'✓ ':'🔒 ')+label;b.classList.toggle('locked',!isPremium);b.classList.toggle('unlocked',isPremium);b.setAttribute('aria-label',label+(isPremium?' (Premium unlocked)':' (Premium locked)'))})}
 async function plan(){isPremium=false;planData=null;updatePremiumNav();if(!sb||!user){$('a-plan').textContent='Basic (Free)';return}
- try{const {data,error}=await sb.from('entitlements').select('plan,status,valid_until').eq('user_id',user.id).maybeSingle();if(error)throw error;planData=data||null;
+ try{
+ const {data:refreshData,error:refreshError}=await sb.functions.invoke(
+  'somnia-gumroad-webhook',
+  {body:{}}
+ );
+
+ if(refreshError)console.warn('Subscription refresh:',refreshError);
+ if(refreshData&&!refreshData.success)console.warn('Subscription status:',refreshData.message);
+
+ const {data,error}=await sb.from('entitlements').select('plan,status,valid_until').eq('user_id',user.id).maybeSingle();if(error)throw error;planData=data||null;
  isPremium=!!(data&&['premium','lifetime'].includes(data.plan)&&['active','grace'].includes(data.status)&&(!data.valid_until||ts(data.valid_until)>Date.now()));
  $('a-plan').textContent=isPremium?'Premium'+(data.valid_until?' · valid until '+new Date(data.valid_until).toLocaleDateString():' · active'):'Basic (Free)';
  updatePremiumNav();if(view==='consistency'||view==='debt'||view==='reports'||view==='trends')render()
